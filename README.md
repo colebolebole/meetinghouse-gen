@@ -1,4 +1,4 @@
-# Split-level house generator
+# split-gen - a Split-level house generator
 
 A Minecraft house generator that designs furnished, mid-century split-level houses in your browser. Every house comes from a seed, so you can recreate it, share it as a link, print its plans, or paste it into a Java Edition world.
 
