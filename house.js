@@ -1357,7 +1357,7 @@ function buildDepthSplit(o) {
   const box = (x0, x1, z0, z1, more) => ({ x0: Math.min(X(x0), X(x1)), x1: Math.max(X(x0), X(x1)), z0: z0 + MB, z1: z1 + MB, ...more });
   const named = ys => list.filter(r => ys.includes(r.y)).map(r => box(r.x0, r.x1, r.z0, r.z1, { name: r.name }));
   const plans = [
-    { name: 'Main and upper floors', view: box(-2, EW + 2, -5, D + 2), house: box(0, EW, Math.min(0, lu), Math.max(zf, hu)), zones: [box(-2, E + 2, -5, D + 2, { y: M + 1 }), box(A, E, lu, hu, { y: U + 1 }), ...(flip ? [] : [box(-2, E + 2, -5, S, { y: U + 1 })]), ...(wing ? [box(...wing.zone, { y: wing.y })] : [])],
+    { name: 'Main and upper floors', view: box(-2, EW + 2, -5, D + 2), house: box(0, EW, Math.min(0, lu), Math.max(zf, hu)), zones: [box(-2, E + 2, -5, D + 2, { y: M + 1 }), box(A, E, flip ? S + 1 : lu, flip ? hu : S - 1, { y: U + 1 }), ...(flip ? [] : [box(-2, E + 2, -5, S - 1, { y: U + 1 })]), ...(wing ? [box(...wing.zone, { y: wing.y })] : [])],
       garage: wing && !wing.name.startsWith('Car') ? wing.bays.map(([a, b]) => ({ ...box(a, b, 0, 0), z: zf - 1 + MB })) : undefined, rooms: [...named([F, B]), ...(wing ? [box(...wing.box, { name: wing.name })] : [])] },
     { name: 'Lower floor', view: box(A - 1, E + 2, flip ? S - 1 : -2, flip ? D + 4 : S + 1), house: box(A, E, lz, hz), zones: [box(A, E + (flip ? 2 : 0), lz - 2, flip ? D + 4 : S, { y: L + 1 })], garage: flip ? bays.map(([a, b]) => ({ ...box(a, b, 0, 0), z: D - 2 + MB })) : undefined, rooms: named([N]) }];
   const gx = x => o.garage === 'left' ? sx - 1 - x - MX : x - MX;
