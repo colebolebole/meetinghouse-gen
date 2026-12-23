@@ -1,6 +1,6 @@
 // Turns a block grid into a textured three.js mesh. All textures are painted here in code.
 const TEX = (() => {
-  const wood = { crimson: '#653147', mangrove: '#76352f', warped: '#2f6d68', oak: '#a98a55', spruce: '#73532f', birch: '#cdbb84', dark_oak: '#452c17' };
+  const wood = { crimson: '#653147', mangrove: '#76352f', warped: '#2f6d68', oak: '#a98a55', spruce: '#73532f', birch: '#cdbb84', dark_oak: '#452c17', cherry: '#e3b3ad', bamboo: '#c4ae51' };
   const t = {
     bricks: ['brick', '#96543f', '#b3a297'], stone_bricks: ['block', '#7c7b7c', '#5d5c5e'], cracked_stone_bricks: ['block', '#747375', '#504f51'], mossy_stone_bricks: ['block', '#727a66', '#555c4a'],
     mud_bricks: ['brick', '#8b6a50', '#6d503b'], packed_mud: ['noise', '#8e6b50'], cobblestone: ['cobble', '#828182', '#5b5a5b'], andesite: ['noise', '#8b8c8d'], polished_andesite: ['tile', '#87898a', '#6f7172'],
@@ -19,6 +19,9 @@ const TEX = (() => {
     glass: ['glass', '#a9d0de'], glow: ['noise', '#ffd98a', 10], metal: ['noise', '#3d424d', 6], ember: ['noise', '#ff9a35', 40], water: ['noise', '#3b67c4', 8],
     bookshelf: ['books', '#a98a55'], barrel: ['planks', '#80592f'], barrel_top: ['tile', '#8a6335', '#5c4022'], smoker: ['front', '#6b6157', '#2a2522'], blast_furnace: ['front', '#6f6e70', '#2a2a2c'],
     crafting_table: ['front', '#9c7042', '#5e3f22'], smithing_table: ['front', '#4a3a3c', '#2c2224'], jukebox: ['front', '#7a5239', '#4a2f20'], chest: ['front', '#a2762f', '#5b3f16'],
+    orange_terracotta: ['noise', '#a15426', 3], light_gray_terracotta: ['noise', '#876b62', 3], gray_terracotta: ['noise', '#3a2a24', 3], tuff: ['noise', '#6d6e67', 9], mossy_cobblestone: ['cobble', '#6f7a5f', '#535a48'],
+    smooth_red_sandstone: ['noise', '#b5621f', 5], cut_red_sandstone: ['block', '#bd6722', '#9a5019'], cherry_leaves: ['leaf', '#e5adc6'], dark_oak_leaves: ['leaf', '#3f7328'], cherry_log: ['bark', '#54333f'], dark_oak_log: ['bark', '#3c2f1b'],
+    cornflower: ['flower', '#4668d8'], allium: ['flower', '#b87ce0'], pink_tulip: ['flower', '#eeb5d8'], orange_tulip: ['flower', '#e5792a'],
     poppy: ['flower', '#d8301f'], dandelion: ['flower', '#f5cf2a'], azure_bluet: ['flower', '#eef0e4'], oxeye_daisy: ['flower', '#ffffff'],
   };
   for (const w in wood) { t[w + '_planks'] = ['planks', wood[w]]; t[w + '_door'] = ['door', wood[w]]; }
@@ -69,7 +72,7 @@ function paintAtlas() {
   return t;
 }
 
-const MATERIAL = { brick: 'bricks', stone_brick: 'stone_bricks', mud_brick: 'mud_bricks', deepslate_tile: 'deepslate_tiles', polished_blackstone_brick: 'polished_blackstone_bricks', deepslate_brick: 'deepslate_bricks', mangrove: 'mangrove_planks', crimson: 'crimson_planks', warped: 'warped_planks', oak: 'oak_planks', spruce: 'spruce_planks', birch: 'birch_planks', dark_oak: 'dark_oak_planks' };
+const MATERIAL = { brick: 'bricks', stone_brick: 'stone_bricks', mud_brick: 'mud_bricks', deepslate_tile: 'deepslate_tiles', polished_blackstone_brick: 'polished_blackstone_bricks', deepslate_brick: 'deepslate_bricks', mangrove: 'mangrove_planks', crimson: 'crimson_planks', warped: 'warped_planks', oak: 'oak_planks', spruce: 'spruce_planks', birch: 'birch_planks', dark_oak: 'dark_oak_planks', cherry: 'cherry_planks', bamboo: 'bamboo_planks' };
 const rot = ([x0, y0, z0, x1, y1, z1], f) => f === 'north' ? [x0, y0, z0, x1, y1, z1] : f === 'south' ? [16 - x1, y0, 16 - z1, 16 - x0, y1, 16 - z0] : f === 'east' ? [16 - z1, y0, x0, 16 - z0, y1, x1] : [z0, y0, 16 - x1, z1, y1, 16 - x0];
 // block -> list of [texture, box]; boxes are in sixteenths and drawn as if facing north
 function shape(b) {

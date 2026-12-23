@@ -8,9 +8,11 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 
 ## Features
 
-- **Two house types:** side-split, and split-entry (also called a raised ranch or bi-level)
+- **Six house types:** see the table below
+- **Eleven roofs:** side gable, front gable, hip, cross gable, Dutch gable, saltbox, gambrel, mansard, shed, flat, and butterfly
+- **Two design sets:** Expanded uses everything here, and Original keeps to the first version's choices
 - **Seeds:** any text works as a seed, and random ones never run out in practice
-- **Settings:** size, roof, garage, siding, brick or stone, trim, windows, porch, chimney, yard, and more
+- **Settings:** size, roof, garage, siding, brick or stone, trim, windows, porch, chimney, siding pattern, front garden, back yard, and more
 - **Real floor plans:** kitchens, bedrooms, bathrooms, closets, laundry rooms, and garages, all furnished
 - **Ductwork:** hollow white concrete ducts run from a furnace in the garage to an iron trapdoor vent in every room
 - **3D preview:** floor-by-floor views, a movable cutaway, a layer slider, and a first-person walkthrough
@@ -20,6 +22,19 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 - **Export:** `.schem` for WorldEdit and `.litematic` for Litematica
 
 ![An upper floor plan](docs/floor-plan.jpg)
+
+### House types
+
+| Type | Shape |
+|---|---|
+| Side-split | One story beside a two-story half, with the garage under the bedrooms |
+| Split-entry | Two full floors with the front door on a landing between them (raised ranch or bi-level) |
+| Back-split | Looks one story from the street, with two half-levels stepping up and down behind it |
+| Front-split | Garage and bedrooms face the street, with the main floor running behind them |
+| Side-split with garage wing | The garage moves to its own wing, and a rec room takes its place |
+| Split-entry with garage wing | The same change for a split-entry |
+
+The garage wing can also be a carport. Back-splits always have one.
 
 ## Run it
 
@@ -89,6 +104,7 @@ Use `//undo` if it lands in the wrong place.
 ### Changing the code
 
 - Share links store each setting as its position in a menu. Add new choices to the **end** of a menu, and new settings to the end of `CODED` in `index.html`, or old links will open different houses.
+- The **Design set** menu lists Original first, so links made before it existed open as Original and still give the same house. Keep new random choices behind the Expanded set.
 - Changing the building rules can change what an existing seed produces. The page shows a notice when a link was made with a different version of the rules.
 
 ## Good to know

@@ -12,41 +12,57 @@ const PALETTES = {
   mustard: { label: '1970s mustard', base: ['mud_bricks', 'mud_bricks', 'mud_bricks', 'packed_mud'], siding: 'yellow_terracotta', trim: 'stripped_dark_oak_log', roof: 'spruce', wood: 'dark_oak', step: 'mud_brick', drive: 'smooth_stone', floor: 'dark_oak_planks', rug: 'brown', leaf: 'oak' },
   avocado: { label: 'Avocado and stone', base: ['stone_bricks', 'stone_bricks', 'stone_bricks', 'mossy_stone_bricks'], siding: 'green_terracotta', trim: 'smooth_quartz', roof: 'deepslate_tile', wood: 'birch', step: 'stone_brick', drive: 'polished_andesite', floor: 'oak_planks', rug: 'lime', leaf: 'oak' },
 };
-const RANDOM_PALETTES = Object.keys(PALETTES);
+const RANDOM_PALETTES = Object.keys(PALETTES);   // the original design set draws from these
 PALETTES.photo = { label: 'Cream siding, red brick', base: ['bricks'], siding: 'smooth_sandstone', trim: 'smooth_sandstone', roof: 'dark_oak', wood: 'dark_oak', door: 'warped', gdoor: 'smooth_quartz', step: 'brick', drive: 'smooth_stone', floor: 'oak_planks', rug: 'gray', leaf: 'oak' };
-const TYPES = { side: 'Side-split', entry: 'Split-entry' };
+Object.assign(PALETTES, {     // new ones go at the end, so links keep pointing at the same choice
+  atomic: { label: 'Atomic teal', base: ['bricks'], siding: 'warped_planks', trim: 'smooth_quartz', roof: 'polished_blackstone_brick', wood: 'birch', door: 'bamboo', step: 'brick', drive: 'smooth_stone', floor: 'birch_planks', rug: 'orange', leaf: 'oak' },
+  desert: { label: 'Desert adobe', base: ['cut_red_sandstone', 'smooth_red_sandstone'], siding: 'white_terracotta', trim: 'stripped_dark_oak_log', roof: 'smooth_red_sandstone', wood: 'spruce', door: 'warped', step: 'smooth_red_sandstone', drive: 'smooth_sandstone', floor: 'spruce_planks', rug: 'orange', leaf: 'oak' },
+  lodge: { label: 'Mountain lodge', base: ['cobblestone', 'cobblestone', 'mossy_cobblestone', 'andesite'], siding: 'dark_oak_planks', trim: 'stripped_birch_log', roof: 'warped', wood: 'spruce', step: 'stone_brick', drive: 'cobblestone', floor: 'spruce_planks', rug: 'red', leaf: 'spruce' },
+  blush: { label: '1950s blush', base: ['quartz_bricks'], siding: 'cherry_planks', trim: 'smooth_quartz', roof: 'andesite', wood: 'birch', door: 'warped', step: 'smooth_quartz', drive: 'smooth_stone', floor: 'birch_planks', rug: 'cyan', leaf: 'cherry' },
+  harvest: { label: 'Harvest gold', base: ['mud_bricks', 'mud_bricks', 'packed_mud'], siding: 'bamboo_planks', trim: 'stripped_dark_oak_log', roof: 'dark_oak', wood: 'dark_oak', door: 'mangrove', step: 'mud_brick', drive: 'polished_granite', floor: 'oak_planks', rug: 'brown', leaf: 'oak' },
+  storm: { label: 'Storm gray and blackstone', base: ['polished_blackstone_bricks'], siding: 'light_gray_concrete', trim: 'smooth_quartz', roof: 'cobbled_deepslate', wood: 'dark_oak', door: 'mangrove', step: 'polished_blackstone_brick', drive: 'polished_deepslate', floor: 'dark_oak_planks', rug: 'light_blue', leaf: 'birch' },
+  farmhouse: { label: 'Modern farmhouse', base: ['white_concrete'], siding: 'white_concrete', trim: 'black_concrete', roof: 'polished_blackstone_brick', wood: 'dark_oak', gdoor: 'black_concrete', step: 'stone_brick', drive: 'cobblestone', floor: 'oak_planks', rug: 'white', leaf: 'birch' },
+  cedar: { label: 'Cedar and tuff', base: ['tuff', 'tuff', 'andesite'], siding: 'mangrove_planks', trim: 'black_concrete', roof: 'deepslate_tile', wood: 'dark_oak', step: 'andesite', drive: 'polished_andesite', floor: 'birch_planks', rug: 'gray', leaf: 'spruce' },
+});
+const TYPES = { side: 'Side-split', entry: 'Split-entry', back: 'Back-split', front: 'Front-split', quad: 'Side-split with garage wing', raised: 'Split-entry with garage wing' };
 const SIZES = {
   small: { label: 'Small', main: [13, 14], split: [12, 14], depth: [14, 15] },
   medium: { label: 'Medium', main: [14, 17], split: [13, 16], depth: [15, 17] },
   large: { label: 'Large', main: [17, 21], split: [15, 20], depth: [16, 19] },
   huge: { label: 'Huge', main: [20, 27], split: [19, 26], depth: [18, 22] },
 };
-const ROOFS = { side: 'Side gable', front: 'Front gable', hip: 'Hip' };
+const ROOFS = { side: 'Side gable', front: 'Front gable', hip: 'Hip', cross: 'Cross gable', dutch: 'Dutch gable', saltbox: 'Saltbox', gambrel: 'Gambrel', mansard: 'Mansard', shed: 'Shed', flat: 'Flat', butterfly: 'Butterfly' };
+const RULES = { classic: 'Original', expanded: 'Expanded' };    // links made before this menu existed have no entry for it and open as the first choice
 
 // Details that can each be set by hand or read off a listing photo. Every one maps to real blocks.
 const DETAILS = {
-  siding: { label: 'Siding', opts: { white: 'White', cream: 'Cream', tan: 'Tan', pale_yellow: 'Pale yellow', yellow: 'Mustard yellow', light_gray: 'Light gray', gray: 'Dark gray', slate: 'Slate blue', light_blue: 'Light blue', sage: 'Sage green', green: 'Olive green', red: 'Barn red', brown: 'Brown wood', dark_brown: 'Dark brown wood', natural: 'Natural wood' },
-    set: { white: 'white_concrete', cream: 'smooth_sandstone', tan: 'white_terracotta', pale_yellow: 'birch_planks', yellow: 'yellow_terracotta', light_gray: 'light_gray_concrete', gray: 'gray_concrete', slate: 'cyan_terracotta', light_blue: 'light_blue_concrete', sage: 'lime_terracotta', green: 'green_terracotta', red: 'red_terracotta', brown: 'spruce_planks', dark_brown: 'dark_oak_planks', natural: 'oak_planks' } },
-  base: { label: 'Garage level walls', opts: { red_brick: 'Red brick', brown_brick: 'Brown brick', tan_brick: 'Tan brick or stone', white_brick: 'White painted brick', gray_stone: 'Gray stone', dark_stone: 'Dark stone', siding: 'Same as siding' } },
+  siding: { label: 'Siding', opts: { white: 'White', cream: 'Cream', tan: 'Tan', pale_yellow: 'Pale yellow', yellow: 'Mustard yellow', light_gray: 'Light gray', gray: 'Dark gray', slate: 'Slate blue', light_blue: 'Light blue', sage: 'Sage green', green: 'Olive green', red: 'Barn red', brown: 'Brown wood', dark_brown: 'Dark brown wood', natural: 'Natural wood', blush: 'Blush pink', teal: 'Teal', redwood: 'Redwood', golden: 'Golden wood', terracotta: 'Terracotta', taupe: 'Taupe', espresso: 'Espresso', stone_gray: 'Stone gray' },
+    set: { white: 'white_concrete', cream: 'smooth_sandstone', tan: 'white_terracotta', pale_yellow: 'birch_planks', yellow: 'yellow_terracotta', light_gray: 'light_gray_concrete', gray: 'gray_concrete', slate: 'cyan_terracotta', light_blue: 'light_blue_concrete', sage: 'lime_terracotta', green: 'green_terracotta', red: 'red_terracotta', brown: 'spruce_planks', dark_brown: 'dark_oak_planks', natural: 'oak_planks', blush: 'cherry_planks', teal: 'warped_planks', redwood: 'mangrove_planks', golden: 'bamboo_planks', terracotta: 'orange_terracotta', taupe: 'light_gray_terracotta', espresso: 'gray_terracotta', stone_gray: 'tuff' } },
+  base: { label: 'Garage level walls', opts: { red_brick: 'Red brick', brown_brick: 'Brown brick', tan_brick: 'Tan brick or stone', white_brick: 'White painted brick', gray_stone: 'Gray stone', dark_stone: 'Dark stone', siding: 'Same as siding', blackstone: 'Blackstone', red_sandstone: 'Red sandstone', tuff: 'Tuff', mossy: 'Mossy stone' } },
   front: { label: 'Main floor front', opts: { masonry: 'Brick or stone', siding: 'Siding' } },
-  roofc: { label: 'Roof color', opts: { black: 'Black', charcoal: 'Charcoal', gray: 'Gray', brown: 'Brown', dark_brown: 'Dark brown', red: 'Red', tan: 'Tan' },
-    set: { black: 'polished_blackstone_brick', charcoal: 'deepslate_tile', gray: 'andesite', brown: 'spruce', dark_brown: 'dark_oak', red: 'brick', tan: 'mud_brick' } },
+  roofc: { label: 'Roof color', opts: { black: 'Black', charcoal: 'Charcoal', gray: 'Gray', brown: 'Brown', dark_brown: 'Dark brown', red: 'Red', tan: 'Tan', green: 'Green', cedar: 'Cedar', slate: 'Slate', clay: 'Clay tile' },
+    set: { black: 'polished_blackstone_brick', charcoal: 'deepslate_tile', gray: 'andesite', brown: 'spruce', dark_brown: 'dark_oak', red: 'brick', tan: 'mud_brick', green: 'warped', cedar: 'mangrove', slate: 'cobbled_deepslate', clay: 'smooth_red_sandstone' } },
   trim: { label: 'Trim', opts: { white: 'White', gray: 'Gray', black: 'Black', brown: 'Brown', tan: 'Tan' }, set: { white: 'smooth_quartz', gray: 'light_gray_concrete', black: 'black_concrete', brown: 'stripped_dark_oak_log', tan: 'stripped_birch_log' } },
-  shut: { label: 'Shutters', opts: { none: 'None', white: 'White', black: 'Black', brown: 'Brown', red: 'Red', green: 'Green or blue' } },
-  door: { label: 'Front door', opts: { white: 'White', black: 'Black', brown: 'Brown', red: 'Red', green: 'Green or blue' } },
-  gdoor: { label: 'Garage door', opts: { white: 'White', gray: 'Gray', black: 'Black', brown: 'Brown' }, set: { white: 'smooth_quartz', gray: 'light_gray_concrete', black: 'black_concrete', brown: 'spruce_planks' } },
+  shut: { label: 'Shutters', opts: { none: 'None', white: 'White', black: 'Black', brown: 'Brown', red: 'Red', green: 'Green or blue', yellow: 'Yellow', pink: 'Pink' } },
+  door: { label: 'Front door', opts: { white: 'White', black: 'Black', brown: 'Brown', red: 'Red', green: 'Green or blue', yellow: 'Yellow', pink: 'Pink' } },
+  gdoor: { label: 'Garage door', opts: { white: 'White', gray: 'Gray', black: 'Black', brown: 'Brown', teal: 'Teal', red: 'Red' }, set: { white: 'smooth_quartz', gray: 'light_gray_concrete', black: 'black_concrete', brown: 'spruce_planks', teal: 'warped_planks', red: 'mangrove_planks' } },
   mainwin: { label: 'Living room window', opts: { picture: 'One wide window', two: 'Two windows' } },
   windows: { label: 'Upper front windows', opts: { 2: 'Two', 3: 'Three', 4: 'Four' } },
   porch: { label: 'Front porch', opts: { full: 'Full width', stoop: 'Small step' } },
   chimney: { label: 'Chimney', opts: { yes: 'Yes', no: 'No' } },
   over: { label: 'Upper floor overhang', opts: { yes: 'Yes', no: 'No' } },
-  drive: { label: 'Driveway', opts: { concrete: 'Concrete', asphalt: 'Asphalt', pavers: 'Pavers' }, set: { concrete: 'smooth_stone', asphalt: 'polished_deepslate', pavers: 'polished_granite' } },
-  yard: { label: 'Back yard', opts: { pool: 'Pool', garden: 'Garden', firepit: 'Fire pit', lawn: 'Lawn' } },
-  floor: { label: 'Indoor floors', opts: { light: 'Light wood', medium: 'Medium wood', brown: 'Brown wood', dark: 'Dark wood' }, set: { light: 'birch_planks', medium: 'oak_planks', brown: 'spruce_planks', dark: 'dark_oak_planks' } },
-  cab: { label: 'Kitchen cabinets', opts: { white: 'White', wood: 'Wood', dark: 'Dark wood', gray: 'Gray' }, set: { white: 'smooth_quartz', wood: 'oak_planks', dark: 'dark_oak_planks', gray: 'gray_concrete' } },
+  drive: { label: 'Driveway', opts: { concrete: 'Concrete', asphalt: 'Asphalt', pavers: 'Pavers', cobble: 'Cobblestone', sandstone: 'Sandstone' }, set: { concrete: 'smooth_stone', asphalt: 'polished_deepslate', pavers: 'polished_granite', cobble: 'cobblestone', sandstone: 'smooth_sandstone' } },
+  yard: { label: 'Back yard', opts: { pool: 'Pool', garden: 'Garden', firepit: 'Fire pit', lawn: 'Lawn', patio: 'Pergola patio', pond: 'Pond', play: 'Playground', greenhouse: 'Greenhouse', orchard: 'Orchard', hottub: 'Hot tub deck' } },
+  floor: { label: 'Indoor floors', opts: { light: 'Light wood', medium: 'Medium wood', brown: 'Brown wood', dark: 'Dark wood', red: 'Red wood', golden: 'Golden wood' }, set: { light: 'birch_planks', medium: 'oak_planks', brown: 'spruce_planks', dark: 'dark_oak_planks', red: 'mangrove_planks', golden: 'bamboo_planks' } },
+  cab: { label: 'Kitchen cabinets', opts: { white: 'White', wood: 'Wood', dark: 'Dark wood', gray: 'Gray', teal: 'Teal', pink: 'Pink' }, set: { white: 'smooth_quartz', wood: 'oak_planks', dark: 'dark_oak_planks', gray: 'gray_concrete', teal: 'warped_planks', pink: 'cherry_planks' } },
+  clad: { label: 'Siding pattern', opts: { plain: 'Plain', batten: 'Board and batten', gable: 'Contrasting gables', panel: 'Panels at windows' } },
+  land: { label: 'Front garden', opts: { beds: 'Flower beds', hedge: 'Hedges', rock: 'Rock garden', cottage: 'Cottage garden', grove: 'Shade trees' } },
+  gwing: { label: 'Garage wing', opts: { garage: 'Garage', carport: 'Carport' } },
 };
-const BASES = { red_brick: [['bricks'], 'brick'], brown_brick: [['mud_bricks'], 'mud_brick'], tan_brick: [['cut_sandstone', 'cut_sandstone', 'smooth_sandstone'], 'smooth_sandstone'], white_brick: [['quartz_bricks'], 'smooth_quartz'], gray_stone: [['stone_bricks', 'stone_bricks', 'cobblestone', 'andesite'], 'stone_brick'], dark_stone: [['deepslate_bricks', 'deepslate_bricks', 'cracked_deepslate_bricks'], 'deepslate_brick'] };
-const PAINT = { white: 'birch', black: 'dark_oak', brown: 'spruce', red: 'mangrove', green: 'warped' };
+// How many choices each material menu had in the original design set.
+const CLASSIC = { siding: 15, base: 7, roofc: 7, trim: 5, shut: 6, door: 5, gdoor: 4, drive: 3, floor: 4, cab: 4 };
+const BASES = { red_brick: [['bricks'], 'brick'], brown_brick: [['mud_bricks'], 'mud_brick'], tan_brick: [['cut_sandstone', 'cut_sandstone', 'smooth_sandstone'], 'smooth_sandstone'], white_brick: [['quartz_bricks'], 'smooth_quartz'], gray_stone: [['stone_bricks', 'stone_bricks', 'cobblestone', 'andesite'], 'stone_brick'], dark_stone: [['deepslate_bricks', 'deepslate_bricks', 'cracked_deepslate_bricks'], 'deepslate_brick'], blackstone: [['polished_blackstone_bricks'], 'polished_blackstone_brick'], red_sandstone: [['cut_red_sandstone', 'smooth_red_sandstone'], 'smooth_red_sandstone'], tuff: [['tuff', 'tuff', 'andesite'], 'andesite'], mossy: [['mossy_stone_bricks', 'stone_bricks', 'mossy_cobblestone'], 'stone_brick'] };
+const PAINT = { white: 'birch', black: 'dark_oak', brown: 'spruce', red: 'mangrove', green: 'warped', yellow: 'bamboo', pink: 'cherry' };
 function materials(o) {
   const P = { cab: 'smooth_quartz', gdoor: 'smooth_quartz', ...PALETTES[o.palette] };
   P.shut = P.wood; P.door = P.door || P.wood;
@@ -80,9 +96,9 @@ function rngFrom(text) {
 }
 
 // Blocks that do not fill their whole cell.
-const PARTIAL = /composter|_banner|slab|stairs|pane|iron_bars|wall_torch|fence|door|carpet|_bed|lantern|campfire|cauldron|leaves|poppy|dandelion|bluet|daisy|potted|azalea|wheat|farmland|water$|air$|wall$/;
+const PARTIAL = /composter|_banner|slab|stairs|pane|iron_bars|wall_torch|fence|door|carpet|_bed|lantern|campfire|cauldron|leaves|poppy|dandelion|bluet|daisy|cornflower|allium|tulip|potted|azalea|wheat|farmland|water$|air$|wall$/;
 const isFull = n => !!n && !PARTIAL.test(n);
-const WALKABLE = /air$|carpet|_door|poppy|dandelion|bluet|daisy/;
+const WALKABLE = /air$|carpet|_door|poppy|dandelion|bluet|daisy|cornflower|allium|tulip/;
 const FLIP = { east: 'west', west: 'east', north: 'north', south: 'south', left: 'right', right: 'left' };
 
 // Everything the house plans share: the grid, block helpers, planting, back yards.
@@ -144,10 +160,20 @@ function kit(o, E, D) {
     for (let i = 0, x = a; i < n; i++) { const w = Math.floor(free / n) + (i < free % n ? 1 : 0); out.push([x, x + w - 1]); x += w + 1; }
     return out;
   };
-  const full = ({ dark_oak: 'dark_oak_planks', spruce: 'spruce_planks', deepslate_tile: 'deepslate_tiles', polished_blackstone_brick: 'polished_blackstone_bricks', cobbled_deepslate: 'cobbled_deepslate', andesite: 'andesite', brick: 'bricks', mud_brick: 'mud_bricks' })[P.roof];
+  const full = ({ dark_oak: 'dark_oak_planks', spruce: 'spruce_planks', deepslate_tile: 'deepslate_tiles', polished_blackstone_brick: 'polished_blackstone_bricks', cobbled_deepslate: 'cobbled_deepslate', andesite: 'andesite', brick: 'bricks', mud_brick: 'mud_bricks', warped: 'warped_planks', mangrove: 'mangrove_planks', smooth_red_sandstone: 'smooth_red_sandstone' })[P.roof];
   const lay = (x, z, n, y0, onWall) => {     // one roof slab, n half blocks above the eave
     const y = y0 + Math.floor(n / 2);
     if (n % 2 && onWall) put(x, y, z, full); else put(x, y, z, P.roof + '_slab', { type: n % 2 ? 'top' : 'bottom' });
+  };
+  // steep roofs jump more than half a block at a time: fill the face below each jump so no daylight shows
+  const seal = (nf, x0, x1, z0, z1, y0, face) => {
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+      const n = nf(x, z); if (n === null) continue;
+      const m = Math.min(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => { const v = x + a < x0 || x + a > x1 || z + b < z0 || z + b > z1 ? null : nf(x + a, z + b); return v === null ? n : v; }));
+      if (n - m < 2) continue;
+      for (let y = y0 + Math.floor((m + 1) / 2); y < y0 + Math.floor(n / 2); y++) { const b = get(x, y, z); if (!b || (!face && b.n === P.siding)) put(x, y, z, face || full); }
+      if (n % 2) put(x, y0 + Math.floor(n / 2), z, full);
+    }
   };
   const stair = (x, y, z, facing, w = wood) => put(x, y, z, w + '_stairs', { facing, half: 'bottom', shape: 'straight' });
   const leaf = { persistent: 'true' }, leafy = P.leaf + '_leaves', flowers = ['poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy'];
@@ -182,15 +208,103 @@ function kit(o, E, D) {
     put(cx, G + 1, cz, 'campfire', { facing: 'north', lit: 'true' });
     for (const d of [-1, 0]) { put(cx + d, G + 1, cz - 2, wood + '_stairs', { facing: 'north', half: 'bottom', shape: 'straight' }); put(cx + d, G + 1, cz + 2, wood + '_stairs', { facing: 'south', half: 'bottom', shape: 'straight' }); }
     put(cx + 2, G + 1, cz, wood + '_stairs', { facing: 'east', half: 'bottom', shape: 'straight' });
+  } else if (o.yard === 'patio') {
+    const x1 = Math.min(yx1, yx0 + 8), mx = (yx0 + x1) >> 1, mz = (yz0 + zn) >> 1;
+    fill(yx0, G, yz0, x1, G, zn, P.drive);
+    for (const x of [yx0, x1]) for (const z of [yz0, zn]) fill(x, G + 1, z, x, G + 3, z, wood + '_fence');
+    for (let x = yx0; x <= x1; x++) for (let z = yz0; z <= zn; z++) if (x % 2 === 0 || z === yz0 || z === zn) put(x, G + 4, z, wood + '_slab', { type: 'bottom' });
+    for (const x of [mx, mx + 1]) { put(x, G + 1, mz, wood + '_slab', { type: 'top' }); stair(x, G + 1, mz - 1, 'north'); stair(x, G + 1, mz + 1, 'south'); }
+    put(yx0 + 1, G + 1, yz0, 'smoker', { facing: 'south', lit: 'false' }); put(yx0 + 2, G + 1, yz0, 'barrel', { facing: 'up' });
+  } else if (o.yard === 'pond') {
+    const cx = (yx0 + yx1) / 2, cz = (yz0 + zn) / 2, rx = (yx1 - yx0) / 2 + .3, rz = (zn - yz0) / 2 + .5;
+    for (let x = yx0; x <= yx1; x++) for (let z = yz0; z <= zn; z++) {
+      const d = ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2; if (d > 1) continue;
+      if (d > .55) { put(x, G, z, R.pick(['gravel', 'mossy_cobblestone', 'andesite'])); if (R.chance(.2)) put(x, G + 1, z, leafy, leaf); }
+      else { put(x, G, z, 'water'); put(x, G - 1, z, 'gravel'); }
+    }
+  } else if (o.yard === 'play') {
+    fill(yx0, G, yz0, Math.min(yx1, yx0 + 11), G, zn, 'gravel');
+    const z = (yz0 + zn) >> 1;                       // a swing set, then a tower with a slide
+    for (const x of [yx0 + 1, yx0 + 5]) fill(x, G + 1, z, x, G + 3, z, wood + '_fence');
+    fill(yx0 + 1, G + 4, z, yx0 + 5, G + 4, z, plank);
+    for (const x of [yx0 + 2, yx0 + 4]) { fill(x, G + 2, z, x, G + 3, z, 'iron_bars'); put(x, G + 1, z, P.wood + '_slab', { type: 'top' }); }
+    for (const x of [yx0 + 7, yx0 + 8]) for (const q of [z, z + 1]) { put(x, G + 1, q, wood + '_fence'); put(x, G + 2, q, plank); }
+    fill(yx0 + 7, G + 3, z + 1, yx0 + 8, G + 3, z + 1, wood + '_fence'); stair(yx0 + 9, G + 2, z, 'west', 'smooth_quartz'); put(yx0 + 9, G + 1, z, 'smooth_quartz'); stair(yx0 + 10, G + 1, z, 'west', 'smooth_quartz');
+  } else if (o.yard === 'greenhouse') {
+    const x1 = Math.min(yx1, yx0 + 8);
+    for (let x = yx0; x <= x1; x++) for (let z = yz0; z <= zn; z++) {
+      const edge = x === yx0 || x === x1 || z === yz0 || z === zn, post = (x === yx0 || x === x1) && (z === yz0 || z === zn);
+      put(x, G, z, edge ? 'bricks' : 'gravel');
+      if (post) fill(x, G + 1, z, x, G + 3, z, plank); else if (edge) fill(x, G + 1, z, x, G + 3, z, 'glass_pane');
+      put(x, G + 4, z, edge ? plank : 'glass');
+      if (!edge && z < zn - 1) { put(x, G, z, 'farmland', { moisture: '7' }); put(x, G + 1, z, 'wheat', { age: '7' }); }
+    }
+    door(yx0 + 2, G + 1, zn, wood, 'north');
+  } else if (o.yard === 'orchard') {
+    for (let x = yx0 + 2; x < yx1 - 1; x += 5) { const h = R.int(3, 4); tree(x, (yz0 + zn) >> 1, h); put(x + 1, G + 1, zn, 'barrel', { facing: 'up' }); }
+  } else if (o.yard === 'hottub') {
+    const x1 = Math.min(yx1, yx0 + 8);
+    fill(yx0, G + 1, yz0, x1, G + 1, zn, plank);
+    fill(yx0 + 1, G + 1, zn - 3, yx0 + 3, G + 1, zn - 1, 'water'); fill(yx0 + 1, G, zn - 3, yx0 + 3, G, zn - 1, 'smooth_quartz');
+    for (const x of [x1 - 1, x1 - 3]) stair(x, G + 2, zn - 2, 'north');
+    for (let x = yx0; x <= x1; x++) { put(x, G + 2, yz0, wood + '_fence'); stair(x, G + 1, zn + 1, 'north'); }
+    put(x1, G + 3, yz0, 'lantern', { hanging: 'false' }); put(yx0, G + 3, yz0, 'lantern', { hanging: 'false' });
   } else lawnTree();
   };
-  const fenceYard = () => {
+  const fenceYard = (e = E) => {          // e: the wall the fence along the back meets, when a garage wing stops short of it
   if (o.fence) {
     for (let z = -MB; z <= 0; z++) for (const x of [-MX, E + MX]) put(x, G + 1, z, wood + '_fence');
     for (let x = -MX; x <= E + MX; x++) put(x, G + 1, -MB, wood + '_fence');
     for (let x = -MX; x < 0; x++) put(x, G + 1, 0, wood + '_fence');
-    for (let x = E + 1; x <= E + MX; x++) put(x, G + 1, 0, wood + '_fence');
+    for (let x = e + 1; x <= E + MX; x++) if (e === E || !get(x, G + 1, 0)) put(x, G + 1, 0, wood + '_fence');
   }
+  };
+  // Siding patterns, applied to the finished shell. split(x, z) says which ceiling height belongs to a wall.
+  const dress = (split, mc, uc) => {
+    if (!o.clad || o.clad === 'plain') return;
+    const other = P.siding !== plank ? plank : P.trim, is = (x, y, z) => get(x, y, z)?.n === P.siding, todo = [];
+    for (let y = G + 1; y < sy; y++) for (let z = -2; z < D + 2; z++) for (let x = 0; x <= E; x++) {
+      if (!is(x, y, z)) continue;
+      if (o.clad === 'batten') { const wide = is(x - 1, y, z) || is(x + 1, y, z), deep = is(x, y, z - 1) || is(x, y, z + 1); if ((wide && !deep && x % 3 === 0) || (deep && !wide && ((z % 3) + 3) % 3 === 0)) todo.push([x, y, z]); }
+      else if (o.clad === 'gable') { if (y >= (split(x, z) ? uc : mc)) todo.push([x, y, z]); }
+      else if (get(x, y - 1, z)?.n === 'glass_pane' || get(x, y + 1, z)?.n === 'glass_pane') todo.push([x, y, z]);
+    }
+    const block = o.clad === 'batten' ? TONE[P.siding] || P.trim : other;
+    for (const [x, y, z] of todo) { const t = roofTag[at(X(x), y, z + MB)], was = tag; setTag(t); put(x, y, z, block, block.endsWith('_log') ? { axis: 'y' } : undefined); setTag(was); }
+  };
+  // Front gardens: only ever planted on open lawn. z0 is the first row in front of the house, z1 the edge of the front yard proper.
+  const frontGarden = (z0, z1) => {
+    const Q = rngFrom(o.seed + '/garden'), end = D + MF - 1, open = (x, z) => get(x, G, z)?.n === 'grass_block' && !get(x, G + 1, z);
+    if (o.land === 'hedge') {
+      for (let x = -MX; x <= E + MX; x++) plant(x, end - 1, leafy, leaf);
+      for (let z = z1; z < end; z++) for (const x of [-MX, E + MX]) plant(x, z, leafy, leaf);
+    } else if (o.land === 'rock') {
+      for (let i = 0; i < 7; i++) {
+        const cx = Q.int(-MX + 2, E + MX - 2), cz = Q.int(z1 + 2, end - 2), r = Q.int(1, 2);
+        for (let x = cx - r; x <= cx + r; x++) for (let z = cz - r; z <= cz + r; z++) if ((x - cx) ** 2 + (z - cz) ** 2 <= r * r + 1 && open(x, z)) put(x, G, z, 'gravel');
+        if (!get(cx, G + 1, cz) && get(cx, G, cz)?.n === 'gravel') put(cx, G + 1, cz, Q.pick(['mossy_cobblestone', 'andesite', 'cobblestone', 'flowering_azalea_leaves']), undefined);
+      }
+    } else if (o.land === 'cottage') {
+      for (let x = -MX; x <= E + MX; x++) plant(x, end, wood + '_fence');
+      for (let i = 0; i < 90; i++) plant(Q.int(-MX, E + MX), Q.int(z1, end - 1), Q.pick([...flowers, 'cornflower', 'allium', 'pink_tulip', 'orange_tulip']));
+    } else if (o.land === 'grove') {
+      for (let i = 0, n = 0; i < 40 && n < 4; i++) {
+        const x = Q.int(-MX + 2, E + MX - 2), z = Q.int(z1 + 3, end - 2), h = Q.int(5, 7); let ok = true;
+        for (let a = -2; a <= 2 && ok; a++) for (let b = -2; b <= 2 && ok; b++) for (let y = 3; y <= h + 2 && ok; y++) if (get(x + a, G + y, z + b)) ok = false;
+        if (ok && open(x, z)) { tree(x, z, h); n++; }
+      }
+    }
+  };
+  // a driveway cut down to a garage below lawn level, ramping up to the street
+  const cutDrive = (d0, d1, zd, low, lawn) => {
+    for (let z = zd; z < zd + MF; z++) {
+      const s = z < zd + 2 ? 0 : Math.min(4, Math.floor((z - zd - 2) / 2) + 1);
+      for (let x = d0; x <= d1; x++) {
+        const y = low + Math.ceil(s / 2); fill(x, low, z, x, lawn, z, 'air'); fill(x, low, z, x, y, z, P.drive);
+        if (s % 2) put(x, y, z, P.drive + '_slab', { type: 'bottom' });
+      }
+      if (s < 4) for (const x of [d0 - 1, d1 + 1]) { fill(x, low, z, x, lawn, z, base); put(x, lawn + 1, z, P.step + '_slab', { type: 'bottom' }); }
+    }
   };
   const joinUp = () => {
   // ---- join up panes and fences
@@ -256,8 +370,10 @@ function kit(o, E, D) {
       if (!lights) { const [a, b] = pocket[pocket.length >> 1]; put(a, y, b, 'lantern', { hanging: 'false' }); }
     }
   };
-  return { carve, enclose, ducts, vents, furnace, supply, DUCT, R, P, MX, MB, MF, sx, sy, sz, cells, roofTag, at, X, setTag, put, get, fill, base, inner, wood, plank, trim, door, lamp, rooms, pane, paneX, shutters, span, divide, lay, stair, leaf, leafy, flowers, plant, tree, backYard, fenceYard, joinUp };
+  return { carve, enclose, ducts, vents, furnace, supply, DUCT, R, P, MX, MB, MF, sx, sy, sz, cells, roofTag, at, X, setTag, put, get, fill, base, inner, wood, plank, trim, door, lamp, rooms, pane, paneX, shutters, span, divide, lay, stair, leaf, leafy, flowers, plant, tree, backYard, fenceYard, joinUp, seal, dress, frontGarden, cutDrive };
 }
+// the block that stands in for battens on each siding; anything else uses the trim
+const TONE = { white_concrete: 'smooth_quartz', smooth_quartz: 'white_concrete', smooth_sandstone: 'birch_planks', white_terracotta: 'smooth_sandstone', birch_planks: 'stripped_birch_log', light_gray_concrete: 'andesite', gray_concrete: 'black_concrete', cyan_terracotta: 'light_gray_concrete', spruce_planks: 'dark_oak_planks', dark_oak_planks: 'spruce_planks', oak_planks: 'spruce_planks', mangrove_planks: 'dark_oak_planks', cherry_planks: 'smooth_quartz', bamboo_planks: 'oak_planks', tuff: 'andesite' };
 
 // Rooms along the back of the bedroom floor: a main bedroom, with its own bath and a study when there is space.
 function backPlan(a, b, divide) {
@@ -275,13 +391,21 @@ function buildSideSplit(o) {
   const LC = U - 2;                         // lower ceiling; the block between LC and U is left empty for ducts
   const MC = M + 5, UC = U + 5;             // main ceiling, upper ceiling
   const h0 = D >= 20 ? 7 : D >= 16 ? 6 : 5, h1 = h0 + 3;  // hall walls; stairs line up with these
-  const kitOut = kit(o, E, D);
+  const EW = o.wing ? E + wingWidth(o.bays) : E;          // outside wall of the garage wing, when there is one
+  const kitOut = kit(o, EW, D), { seal, dress, frontGarden } = kitOut;
   const { R, P, MX, MB, MF, sx, sy, sz, cells, roofTag, at, X, setTag, put, get, fill, base, inner, wood, plank, trim, door, lamp, rooms, pane, paneX, shutters, span, divide, lay, stair, leaf, leafy, flowers, plant, tree, backYard, fenceYard, joinUp } = kitOut;
 
   // ---- roof height in half blocks above the eave
   const mainEnd = o.porch === 'full' ? D - 1 : MD;   // full porch: the roof runs out over it
-  const mainN = (x, z) => Math.min(z + 1, mainEnd - z, o.roof === 'hip' ? x + 1 : 99);
-  const uz = D - 1 + c, upN = (x, z) => {
+  const newRoof = !/^(side|front|hip)$/.test(o.roof);
+  const mainN = (x, z) => {
+    if (MODERN.test(o.roof)) return Math.min(8, 3 + Math.floor((mainEnd - z) / 2));
+    const a = Math.min(z + 1, mainEnd - z);
+    if (o.roof === 'mansard') return [0, 3, 6, 7][Math.min(3, a, x + 1)];
+    return Math.min(a, o.roof === 'hip' || (o.roof === 'dutch' && x < 3) ? x + 1 : 99);
+  };
+  const uz = D - 1 + c, shape = newRoof && roofShape(o.roof, W1, E, 0, uz), upN = (x, z) => {
+    if (shape) return shape(x, z);
     const a = Math.min(z + 1, uz + 1 - z), b = Math.min(x - W1 + 1, E + 1 - x);
     return o.roof === 'side' ? a : o.roof === 'front' ? b : Math.min(a, b);
   };
@@ -303,7 +427,7 @@ function buildSideSplit(o) {
 
   // ---- split wing shell: garage level in masonry, bedrooms above in siding
   fill(W1, 0, 0, E, 0, D - 1, base);
-  fill(W1 + 1, L, 1, E - 1, L, D - 2, (x, y, z) => z > h0 ? 'smooth_stone' : P.floor);
+  fill(W1 + 1, L, 1, E - 1, L, D - 2, (x, y, z) => z > h0 && !o.wing ? 'smooth_stone' : P.floor);
   fill(W1 + 1, L + 1, 1, E - 1, sy - 1, D - 2, 'air');
   for (let x = W1; x <= E; x++) for (let z = 0; z < D; z++)
     if (x === W1 || x === E || z === 0 || z === D - 1) fill(x, L, z, x, U - 1, z, base);
@@ -434,11 +558,12 @@ function buildSideSplit(o) {
   door(W1 + 5, L + 1, h0, iw, 'south');
   const lx = I >= 14 ? E - 5 : 0;
   if (lx) { fill(lx, L + 1, 1, lx, LC - 1, h0 - 1, inner); door(lx, L + 1, 2, iw, 'east'); rooms.push(['Laundry', lx + 1, L + 1, 2]); }
-  rooms.push(['Den', W1 + 4, L + 1, h0 - 1], ['Garage', W1 + 5, L + 1, h0 + 1]);
+  rooms.push(['Den', W1 + 4, L + 1, h0 - 1], [o.wing ? 'Rec room' : 'Garage', W1 + 5, L + 1, h0 + 1]);
   const bn = o.bays === 3 && I < 13 ? 2 : o.bays;
   const bays = bn === 1 ? (() => { const w = Math.min(I - 5, 8); return [[E - 1 - w, E - 2]]; })()
     : (() => { const w = Math.min(5, Math.floor((I - 1 - bn) / bn)), a = span(W1 + 1, E - 1, w * bn + bn - 1)[0]; return Array.from({ length: bn }, (_, i) => [a + i * (w + 1), a + i * (w + 1) + w - 1]); })();
-  for (const [a, b] of bays) {
+  if (o.wing) for (const [a, b] of divide(W1 + 1, E - 1, 2)) { const w = span(a, b, Math.min(4, b - a)); pane(w[0], w[1], M, M + 1, D - 1); }
+  else for (const [a, b] of bays) {
     fill(a, L + 1, D - 1, b, L + 3, D - 1, 'air');
     fill(a, L + 4, D - 1, b, L + 4, D - 1, plank);
     if (!o.open) {
@@ -447,17 +572,17 @@ function buildSideSplit(o) {
       fill(a, L + 4, D - 2, b, L + 4, D - 2, P.gdoor);
     }
   }
-  if (bn === 1) pane(W1 + 2, W1 + 3, M, M + 1, D - 1);
+  if (bn === 1 && !o.wing) pane(W1 + 2, W1 + 3, M, M + 1, D - 1);
   put(E - 2, LC, D - 3, 'oak_trapdoor', { facing: 'north', half: 'bottom', open: 'false' });   // hatch into the duct space
   for (let x = W1 + 5; x < E; x += 7) for (const z of [2, D - 4]) put(x, LC + 1, z, 'lantern', { hanging: 'false' });
   // porch lights either side of the garage doors
-  for (const x of [bays[0][0] - 1, bays[bays.length - 1][1] + 1]) if (!c) {
+  for (const x of [bays[0][0] - 1, bays[bays.length - 1][1] + 1]) if (!c && !o.wing) {
     put(x, L + 5, D, wood + '_fence'); put(x, L + 4, D, 'lantern', { hanging: 'true' });
   }
 
   // ---- driveway cut, ramping up to the street
-  const d0 = bays[0][0] - 1, d1 = bays[bays.length - 1][1] + 1;
-  for (let z = D; z < D + MF; z++) {
+  const d0 = o.wing ? EW : bays[0][0] - 1, d1 = bays[bays.length - 1][1] + 1;
+  if (!o.wing) for (let z = D; z < D + MF; z++) {
     const s = z < D + 2 ? 0 : Math.min(4, Math.floor((z - D - 2) / 2) + 1);   // half blocks climbed
     for (let x = d0; x <= d1; x++) {
       fill(x, L, z, x, G, z, 'air');
@@ -476,7 +601,7 @@ function buildSideSplit(o) {
     if (o.porch === 'full') {
       const posts = [0, dx - 2, W1 - 1];
       if (dx - 2 > 8) posts.push(Math.round((dx - 2) / 2));
-      for (const x of posts) for (let y = M + 1; y < MC; y++) trim(x, y, D - 1);
+      for (const x of posts) for (let y = M + 1; y < MC + (newRoof ? Math.floor(mainN(x, D - 1) / 2) : 0); y++) trim(x, y, D - 1);
       for (let x = 1; x < dx - 2; x++) if (!posts.includes(x)) put(x, M + 1, D - 1, wood + '_fence');
     }
   }
@@ -503,9 +628,13 @@ function buildSideSplit(o) {
     if (x === W1 - 1 && z >= -1 && z <= mainEnd && MC + Math.floor(mainN(x, z) / 2) >= y) continue;
     lay(x, z, n, UC, x === W1 || x === E || z === 0 || z === uz);
   }
+  if (newRoof) {
+    seal((x, z) => mainN(x, z), -1, W1 - 1, -1, mainEnd, MC, o.roof === 'dutch' ? P.siding : null);
+    seal((x, z) => upN(x, z), W1 - 1, E + 1, -1, uz + 1, UC, o.roof === 'dutch' ? P.siding : null);
+  }
   // keep mobs out of the attics
   for (let x = 3; x < W1; x += 6) put(x, MC + 1, Math.floor(mainEnd / 2), 'lantern', { hanging: 'false' });
-  for (let x = W1 + 4; x < E; x += 6) put(x, UC + 1, Math.floor(uz / 2), 'lantern', { hanging: 'false' });
+  for (let x = W1 + 4; x < E; x += 6) if (!newRoof || upN(x, Math.floor(uz / 2)) >= 4) put(x, UC + 1, Math.floor(uz / 2), 'lantern', { hanging: 'false' });
   // indoor ceilings hide with the roof
   setTag(0);
   for (let i = 0; i < cells.length; i++) if (cells[i] && cells[i].n === inner) {
@@ -524,6 +653,14 @@ function buildSideSplit(o) {
     put(0, M + 1, lc, 'campfire', { facing: 'east', lit: 'true' });
     fill(1, M, lc - 1, 1, M, lc + 1, base);
   }
+  let wing = null;
+  if (o.wing) {                       // two steps up from the rec room to the garage floor
+    const dz = h0 + 3;
+    wing = garageWing(kitOut, o, { E, EW, z0: D - 14, z1: D - 2, cap: 3, D, dz });
+    door(E, G + 1, dz, 'oak', 'east');
+    stair(E - 2, L + 1, dz, 'east'); put(E - 1, L + 1, dz, inner); stair(E - 1, L + 2, dz, 'east');
+  }
+  dress((x, z) => x >= W1, MC, UC);
   kitOut.furnace(E - 1, L + 1, h0 + 1, LC);
   setTag(4);
   fill(W1 + 1, U + 1, h0 - 2, W1 + 3, UC - 1, h0 - 1, kitOut.DUCT);      // boxed-in shaft in the bathroom, up to the attic ducts
@@ -555,7 +692,8 @@ function buildSideSplit(o) {
     dec.runner(B, W1 + 5, h0 + 1, E - 2, h0 + 1);
     go('den', N, W1 + 1, lx ? lx - 1 : E - 1, 1, h0 - 1, [[W1 + 4, h0 - 1], [W1 + 3, h0 - 2], [W1 + 5, h0 - 1], ...(lx ? [[lx - 1, 2]] : [])]);
     if (lx) go('laundry', N, lx + 1, E - 1, 1, h0 - 1, [[lx + 1, 2]]);
-    go('garage', N, W1 + 1, E - 1, h0 + 1, D - 3, [[W1 + 5, h0 + 1]], { cars: bays.map(([a, b]) => Math.round((a + b) / 2)) });
+    if (wing) { go('game', N, W1 + 1, E - 1, h0 + 1, D - 2, [[W1 + 5, h0 + 1], [E - 3, h0 + 3]]); wing.furnish(dec); }
+    else go('garage', N, W1 + 1, E - 1, h0 + 1, D - 3, [[W1 + 5, h0 + 1]], { cars: bays.map(([a, b]) => Math.round((a + b) / 2)) });
     put(dx, F, lz1, P.rug + '_carpet');
   }
 
@@ -568,7 +706,7 @@ function buildSideSplit(o) {
     const upper = [
       ['Bathroom', W1 + 4, bw - 1, 1, h0 - 1], ...backs.map(([a, b, name]) => [name, a, b, 1, h0 - 1]),
       ...beds.map(([a, b], i) => ['Bedroom ' + (i + 2), Math.max(a, W1 + 4), b, h1 + 1, D - 2])].map(v => [...v, 'floor']);
-    supply([...upper, ['Den', W1 + 4, lx ? lx - 1 : E - 1, 1, h0 - 1, 'ceil'], ...(lx ? [['Laundry', lx + 1, E - 1, 1, h0 - 1, 'ceil']] : []), ['Garage', W1 + 5, E - 2, h0 + 1, D - 3, 'ceil']], gap, h0, E - 1, (x, y, z) => vented(x, y, z) || hatch(x, y, z));
+    supply([...upper, ['Den', W1 + 4, lx ? lx - 1 : E - 1, 1, h0 - 1, 'ceil'], ...(lx ? [['Laundry', lx + 1, E - 1, 1, h0 - 1, 'ceil']] : []), [wing ? 'Rec room' : 'Garage', W1 + 5, E - 2, h0 + 1, D - 3, 'ceil']], gap, h0, E - 1, (x, y, z) => vented(x, y, z) || hatch(x, y, z));
     for (let x = W1 + 4; x < E; x++) carve(x, gap, h0);
     for (let x = W1 + 2; x < W1 + 5; x++) carve(x, gap, tz);
     enclose(gap, false, W1 + 1, E - 1, 1, D - 2);
@@ -594,10 +732,11 @@ function buildSideSplit(o) {
   const yx0 = W1 + 2, yx1 = Math.min(E - 1, W1 + 13), yz0 = -MB + 2;
   backYard(yx0, yx1, yz0, -4, () => tree(R.int(W1 + 4, E - 2), -4, R.int(5, 6)));
   if (MB > 8 && R.chance(.6)) tree(R.int(0, 5), -MB + 3, R.int(5, 6));
-  fenceYard();
+  fenceYard(E);
   for (let i = 0; i < 9; i++) plant(R.int(-MX, dx - 3), D + R.int(2, MF - 1), R.pick(flowers));
   put(dx - 3, G + 1, D + MF - 1, wood + '_fence'); put(dx - 3, G + 2, D + MF - 1, 'barrel', { facing: 'south' });
 
+  frontGarden(MD, D);
   joinUp();
 
   // ---- what the plan sheets show: which level each part of the floor is drawn at, and the rooms on it
@@ -606,9 +745,9 @@ function buildSideSplit(o) {
     { name: 'Main and upper floors', view: box(-2, E + 2, -5, D + 2), house: box(0, E, 0, Math.max(D - 1, uz)), zones: [box(-2, W1, -5, D + 2, { y: M + 1 }), box(W1 + 1, E + 2, -5, D + 2, { y: U + 1 }), box(W1, W1, MD, D + 2, { y: U + 1 })],
       rooms: [...(px ? [box(1, px - 1, lz0, lz1, { name: 'Family room' }), box(px + 1, W1 - 1, lz0, lz1, { name: 'Living room' })] : [box(1, W1 - 1, lz0, lz1, { name: 'Living room' })]), ...(ks > 1 ? [box(1, 5, 1, h0 - 1, { name: 'Office' })] : []), box(ks, kx, 1, h0 - 1, { name: 'Kitchen' }), box(kx + 1, W1 - 1, 1, h0 - 1, { name: 'Dining area' }),
         box(W1 + 1, bw - 1, 1, h0 - 1, { name: 'Bathroom' }), ...backs.map(([a, b, name]) => box(a, b, 1, h0 - 1, { name })), ...beds.map(([a, b], i) => box(a, b, h1 + 1, uz - 1, { name: 'Bedroom ' + (i + 2) }))] },
-    { name: 'Lower floor', view: box(W1 - 1, E + 2, -2, D + 4), house: box(W1, E, 0, D - 1), zones: [box(W1, E + 2, -2, D + 4, { y: L + 1 })], garage: bays.map(([a, b]) => ({ ...box(a, b, 0, 0), z: D - 2 + MB })),
-      rooms: [box(W1 + 1, lx ? lx - 1 : E - 1, 1, h0 - 1, { name: 'Den' }), ...(lx ? [box(lx + 1, E - 1, 1, h0 - 1, { name: 'Laundry' })] : []), box(W1 + 1, E - 1, h0 + 1, D - 3, { name: 'Garage' })] }];
-  const H = { plans, sx, sy, sz, cells, roofTag, at, o, M, G, U, L, LC, MC, UC, cutZ: MB + h0 + 1, box: [Math.min(X(-1), X(E + 1)), Math.max(X(-1), X(E + 1)), MB - 1, MB + D + 1], ducts: kitOut.ducts.map(([x, y, z]) => [X(x), y, z + MB]), vents: kitOut.vents.map(([name, x, y, z]) => [name, X(x), y, z + MB]), rooms: rooms.map(([name, x, y, z]) => ({ name, x: X(x), y, z: z + MB })), door: [X(dx), M + 1, MD + MB], splitX: [Math.min(X(W1), X(E)), Math.max(X(W1), X(E))], foot: [X(dx), G + 1, sz], facts: { w: E + 1, d: D, name: 'side-split' }, area: areas([['Main floor', W1 * MD], ['Upper floor', (W2 + 1) * (uz + 1)], ['Lower floor', (W2 + 1) * D]], (W2 + 1) * (D - h0)) };
+    { name: 'Lower floor', view: box(W1 - 1, EW + 2, -2, D + 4), house: box(W1, EW, 0, D - 1), zones: [box(W1, E + (wing ? 0 : 2), -2, D + 4, { y: L + 1 }), ...(wing ? [box(...wing.zone, { y: wing.y })] : [])], garage: wing ? wing.name === 'Carport' ? undefined : wing.bays.map(([a, b]) => ({ ...box(a, b, 0, 0), z: D - 2 + MB })) : bays.map(([a, b]) => ({ ...box(a, b, 0, 0), z: D - 2 + MB })),
+      rooms: [box(W1 + 1, lx ? lx - 1 : E - 1, 1, h0 - 1, { name: 'Den' }), ...(lx ? [box(lx + 1, E - 1, 1, h0 - 1, { name: 'Laundry' })] : []), ...(wing ? [box(W1 + 1, E - 1, h0 + 1, D - 2, { name: 'Rec room' }), box(...wing.box, { name: wing.name })] : [box(W1 + 1, E - 1, h0 + 1, D - 3, { name: 'Garage' })])] }];
+  const H = { plans, sx, sy, sz, cells, roofTag, at, o, M, G, U, L, LC, MC, UC, cutZ: MB + h0 + 1, box: [Math.min(X(-1), X(EW + 1)), Math.max(X(-1), X(EW + 1)), MB - 1, MB + D + 1], ducts: kitOut.ducts.map(([x, y, z]) => [X(x), y, z + MB]), vents: kitOut.vents.map(([name, x, y, z]) => [name, X(x), y, z + MB]), rooms: rooms.map(([name, x, y, z]) => ({ name, x: X(x), y, z: z + MB })), door: [X(dx), M + 1, MD + MB], splitX: [Math.min(X(W1), X(E)), Math.max(X(W1), X(E))], foot: [X(dx), G + 1, sz], facts: { w: EW + 1, d: D, name: wing ? 'side-split with ' + wing.name.toLowerCase() : 'side-split' }, area: areas([['Main floor', W1 * MD], ['Upper floor', (W2 + 1) * (uz + 1)], ['Lower floor', (W2 + 1) * D], ...(wing ? [[wing.name, wing.area]] : [])], wing ? wing.area : (W2 + 1) * (D - h0)) };
   H.reach = reachable(H);
   H.score = score(H, { pw, dx, fw, bays });
   return H;
@@ -625,7 +764,8 @@ const ENTRY_SIZES = {
 function buildSplitEntry(o) {
   const { WL, WR, D, c } = o;                // living side and bedroom side widths, depth, front overhang
   const wl = WL + 1, f0 = WL + 2, f1 = f0 + 4, ex = f0 + 2, rx = f1 + 1, E = rx + WR + 1;   // stair hall f0..f1, door at ex
-  const kitOut = kit(o, E, D);
+  const EW = o.wing ? E + wingWidth(o.bays) : E;
+  const kitOut = kit(o, EW, D), { seal, dress, frontGarden } = kitOut;
   const { R, P, MX, MB, MF, sx, sy, sz, cells, roofTag, at, X, setTag, put, fill, base, inner, wood, plank, trim, door, lamp, rooms, pane, paneX, shutters, span, divide, lay, stair, leaf, leafy, flowers, plant, tree, backYard, fenceYard, joinUp } = kitOut;
   const G = 3, L = G, F = L + 3, U = L + 7;  // ground and lower floor, entry landing, upper floor
   const LC = U - 2, UC = U + 5;              // ceilings; the block between LC and U is left empty for ducts
@@ -634,7 +774,9 @@ function buildSplitEntry(o) {
 
   // ---- roof height in half blocks above the eave
   const mid = Math.floor(uz / 2), ridge = Math.floor((uz + 2) / 2);
+  const newRoof = !/^(side|front|hip)$/.test(o.roof), shape = newRoof && roofShape(o.roof, 0, E, 0, uz);
   const roofN = (x, z) => {
+    if (shape) return shape(x, z);
     const a = Math.min(z + 1, uz + 1 - z);
     if (o.roof === 'hip') return Math.min(a, x + 1, E + 1 - x);
     if (o.roof === 'front' && z >= mid) return Math.max(a, Math.min(x - rx + 1, E + 1 - x, ridge));
@@ -642,7 +784,7 @@ function buildSplitEntry(o) {
   };
 
   // ---- shell: concrete footing, masonry below, siding above
-  fill(0, L, 0, E, L, D - 1, (x, y, z) => x > rx && z > bz ? conc : P.floor);
+  fill(0, L, 0, E, L, D - 1, (x, y, z) => x > rx && z > bz && !o.wing ? conc : P.floor);
   for (let x = 0; x <= E; x++) for (let z = 0; z < D; z++) if (x === 0 || x === E || z === 0 || z === D - 1) {
     fill(x, L, z, x, L + 1, z, conc); fill(x, L + 2, z, x, U - 1, z, base);
   }
@@ -752,10 +894,11 @@ function buildSplitEntry(o) {
   door(rx + 5, L + 1, 3, 'oak', 'east');
   pane(rx + 2, rx + 3, L + 3, L + 3, 0);
   const gw = span(rx + 6, E - 1, 3); pane(gw[0], gw[1], L + 2, L + 3, 0);
-  rooms.push(['Laundry', rx + 1, L + 1, 2], ['Garage', rx + 1, L + 1, D - 8], ['Workshop', rx + 6, L + 1, 3], [backName, WL - 1, L + 1, bz - 1], ['Lower bath', f0 + 1, L + 1, bz - 1]);
+  rooms.push(['Laundry', rx + 1, L + 1, 2], [o.wing ? 'Rec room' : 'Garage', rx + 1, L + 1, D - 8], ['Workshop', rx + 6, L + 1, 3], [backName, WL - 1, L + 1, bz - 1], ['Lower bath', f0 + 1, L + 1, bz - 1]);
   const bn = o.bays === 3 && WR < 13 ? 2 : o.bays, bays = bn === 1 ? (() => { const w = Math.min(WR - 4, 9); return [[E - 1 - w, E - 2]]; })()
     : (() => { const w = Math.min(5, Math.floor((WR - 1 - bn) / bn)), a = span(rx + 1, E - 1, w * bn + bn - 1)[0]; return Array.from({ length: bn }, (_, i) => [a + i * (w + 1), a + i * (w + 1) + w - 1]); })();
-  for (const [a, b] of bays) {
+  if (o.wing) for (const [a, b] of divide(rx + 1, E - 1, 2)) { const w = span(a, b, 3); pane(w[0], w[1], L + 2, L + 3, D - 1); }
+  else for (const [a, b] of bays) {
     fill(a, L, D - 1, b, L, D - 1, conc);
     fill(a, L + 1, D - 1, b, L + 3, D - 1, o.open ? 'air' : P.gdoor);
     for (let x = a; x <= b; x++) trim(x, L + 4, D - 1);
@@ -765,8 +908,10 @@ function buildSplitEntry(o) {
   put(ex, LC + 1, 3, 'lantern', { hanging: 'false' });
 
   // ---- driveway and front walk, level with the garage
-  const d0 = bays[0][0] - 1, d1 = bays[bays.length - 1][1] + 1;
-  fill(d0, G, D, d1, G, D - 1 + MF, P.drive);
+  const dz = D - 6, wing = o.wing && garageWing(kitOut, o, { E, EW, z0: D - 14, z1: D - 2, cap: 6, D, dz });
+  if (wing) door(E, L + 1, dz, 'oak', 'east');
+  const d0 = wing ? wing.d0 : bays[0][0] - 1, d1 = bays[bays.length - 1][1] + 1;
+  if (!wing) fill(d0, G, D, d1, G, D - 1 + MF, P.drive);
   fill(ex - 1, G, D + 5, d0 - 1, G, D + 6, P.drive);
 
   // ---- raised back deck with stairs down to the yard
@@ -794,7 +939,8 @@ function buildSplitEntry(o) {
     if (o.chimney && x === -1 && Math.abs(z - lc) < 2) continue;
     lay(x, z, roofN(x, z), UC, x === 0 || x === E || z === 0 || (z === uz && !(c && inBay(x))) || (z === D - 1 && inBay(x)));
   }
-  for (let x = 3; x < E; x += 7) put(x, UC + 1, mid, 'lantern', { hanging: 'false' });
+  if (newRoof) seal(roofN, -1, E + 1, -1, uz + 1, UC, o.roof === 'dutch' ? P.siding : null);
+  for (let x = 3; x < E; x += 7) if (!newRoof || roofN(x, mid) >= 4) put(x, UC + 1, mid, 'lantern', { hanging: 'false' });
   setTag(0);
   if (o.roof === 'front') put(Math.floor((rx + E) / 2), UC + 1, uz + 1, wood + '_trapdoor', { facing: 'south', half: 'bottom', open: 'true' });
   for (let i = sx * sz * UC; i < sx * sz * (UC + 1); i++) if (cells[i] && cells[i].n === inner) roofTag[i] = 1;
@@ -804,6 +950,7 @@ function buildSplitEntry(o) {
   for (const [a, b] of beds) lamp(Math.round((a + b) / 2), UC - 1, wz + 3);
   for (const [a, b] of backs) lamp(Math.round((a + b) / 2), UC - 1, 2);
   lamp(4, LC - 1, 3); lamp(4, LC - 1, D - 4); lamp(f0 + 1, LC - 1, 2); lamp(f1, LC - 1, bz + 1); lamp(rx + 3, LC - 1, 2); lamp(E - 3, LC - 1, 2); lamp(rx + 3, LC - 1, D - 5); lamp(E - 3, LC - 1, D - 5);
+  dress(() => true, UC, UC);
   kitOut.furnace(E - 1, L + 1, bz + 1, LC);
   if (o.furnish) furnish();
 
@@ -830,7 +977,8 @@ function buildSplitEntry(o) {
     go('half', N, f0, f0 + 2, 1, bz - 1, [[f0 + 1, bz - 1]]);
     go('laundry', N, rx + 1, rx + 4, 1, bz - 1, [[rx + 1, 2], [rx + 4, 3]]);
     go('shop', N, rx + 6, E - 1, 1, bz - 1, [[rx + 6, 3]]);
-    go('garage', N, rx + 1, E - 1, bz + 1, D - 2, [[rx + 1, D - 8]], { cars: bays.map(([a, b]) => Math.round((a + b) / 2)) });
+    if (wing) { go('game', N, rx + 1, E - 1, bz + 1, D - 2, [[rx + 1, D - 8], [E - 1, dz]]); wing.furnish(dec); }
+    else go('garage', N, rx + 1, E - 1, bz + 1, D - 2, [[rx + 1, D - 8]], { cars: bays.map(([a, b]) => Math.round((a + b) / 2)) });
     dec.runner(B - 4, ex, D - 2, ex, D - 2);
   }
 
@@ -840,7 +988,7 @@ function buildSplitEntry(o) {
     const ok = (x, y, z) => (isFull(kitOut.get(x, y + 1, z)?.n || 'air') || kitOut.get(x, y + 1, z)?.n === 'iron_trapdoor') && !(Math.abs(x - (E - 2)) < 2 && Math.abs(z - (D - 3)) < 2);
     carve(E - 1, LC, bz + 1); carve(E - 1, gap, bz + 1);
     const up = [['Living room', 1, WL, bz + 1, D - 2], ['Kitchen', 1, WL, 1, bz - 1], ['Bathroom', f0, f1, 1, bz - 1], ...backs.map(([a, b, name]) => [name, a, b, 1, bz - 1]), ...beds.map(([a, b], i) => ['Bedroom ' + (i + 2), a, b, wz + 1, D - 2])];
-    const down = [['Family room', 1, WL, bz + 1, D - 2], [backName, 1, WL, 1, bz - 1], ['Lower bath', f0, f0 + 2, 1, bz - 1], ['Laundry', rx + 1, rx + 4, 1, bz - 1], ['Workshop', rx + 6, E - 1, 1, bz - 1], ['Garage', rx + 1, E - 2, bz + 1, D - 2]];
+    const down = [['Family room', 1, WL, bz + 1, D - 2], [backName, 1, WL, 1, bz - 1], ['Lower bath', f0, f0 + 2, 1, bz - 1], ['Laundry', rx + 1, rx + 4, 1, bz - 1], ['Workshop', rx + 6, E - 1, 1, bz - 1], [wing ? 'Rec room' : 'Garage', rx + 1, E - 2, bz + 1, D - 2]];
     supply([...up.map(v => [...v, 'floor']), ...down.map(v => [...v, 'ceil'])], gap, bz, E - 1, ok);
     enclose(gap, false, 1, E - 1, 1, D - 2);
   }
@@ -852,9 +1000,10 @@ function buildSplitEntry(o) {
   tree(R.int(1, Math.max(2, WL - 5)), D + R.int(6, 8), R.int(5, 6));
   backYard(rx + 2, Math.min(E - 1, rx + 13), -MB + 2, -6, () => tree(R.int(rx + 3, E - 2), -7, R.int(6, 7)));
   if (R.chance(.7)) tree(R.int(1, 6), -MB + 3, R.int(6, 7));
-  if (o.fence) fenceYard();
+  if (o.fence) fenceYard(E);
   for (let i = 0; i < 9; i++) plant(R.int(-MX, f0), D + R.int(2, MF - 1), R.pick(flowers));
   put(d0 - 2, G + 1, D + MF - 1, wood + '_fence'); put(d0 - 2, G + 2, D + MF - 1, 'barrel', { facing: 'south' });
+  frontGarden(D, D + 5);
   joinUp();
 
   // ---- what the plan sheets show: which level each part of the floor is drawn at, and the rooms on it
@@ -862,14 +1011,362 @@ function buildSplitEntry(o) {
   const plans = [
     { name: 'Upper floor', view: box(-2, E + 2, -5, D + 2), house: box(0, E, 0, uz), zones: [box(-2, E + 2, -5, D + 2, { y: U + 1 })],
       rooms: [box(1, WL, bz + 1, uz - 1, { name: 'Living room' }), box(1, WL, 1, bz - 1, { name: 'Kitchen' }), box(f0, f1, 1, bz - 1, { name: 'Bathroom' }), ...backs.map(([a, b, name]) => box(a, b, 1, bz - 1, { name })), ...beds.map(([a, b], i) => box(a, b, wz + 1, uz - 1, { name: 'Bedroom ' + (i + 2) }))] },
-    { name: 'Lower floor and entry', view: box(-2, E + 2, -4, D + 6), house: box(0, E, 0, D - 1), zones: [box(-2, E + 2, -4, D + 6, { y: L + 1 }), box(f0, f1, wz + 1, D + 4, { y: F + 1 })], garage: bays.map(([a, b]) => ({ ...box(a, b, 0, 0), z: D - 1 + MB })),
-      rooms: [box(1, WL, bz + 1, D - 2, { name: 'Family room' }), box(1, WL, 1, bz - 1, { name: backName }), box(f0, f0 + 2, 1, bz - 1, { name: 'Lower bath' }), box(rx + 1, rx + 4, 1, bz - 1, { name: 'Laundry' }), box(rx + 6, E - 1, 1, bz - 1, { name: 'Workshop' }), box(rx + 1, E - 1, bz + 1, D - 2, { name: 'Garage' })] }];
-  const H = { plans, sx, sy, sz, cells, roofTag, at, o, G, L, LC, U, UC, MC: UC, M: U, cutX: X(f0 + 1), box: [Math.min(X(-1), X(E + 1)), Math.max(X(-1), X(E + 1)), MB - 1, MB + D + 4], ducts: kitOut.ducts.map(([x, y, z]) => [X(x), y, z + MB]), vents: kitOut.vents.map(([name, x, y, z]) => [name, X(x), y, z + MB]), rooms: rooms.map(([name, x, y, z]) => ({ name, x: X(x), y, z: z + MB })), door: [X(ex), F + 1, D - 1 + MB], splitX: [Math.min(X(0), X(E)), Math.max(X(0), X(E))], foot: [X(ex), G + 1, sz], facts: { w: E + 1, d: D, name: 'split-entry' }, area: areas([['Upper floor', (E + 1) * (uz + 1) - 5 * c], ['Lower floor', (E + 1) * D]], (E + 1 - rx) * (D - bz)) };
+    { name: 'Lower floor and entry', view: box(-2, EW + 2, -4, D + 6), house: box(0, EW, 0, D - 1), zones: [box(-2, EW + 2, -4, D + 6, { y: L + 1 }), box(f0, f1, wz + 1, D + 4, { y: F + 1 })], garage: wing ? wing.name === 'Carport' ? undefined : wing.bays.map(([a, b]) => ({ ...box(a, b, 0, 0), z: D - 2 + MB })) : bays.map(([a, b]) => ({ ...box(a, b, 0, 0), z: D - 1 + MB })),
+      rooms: [box(1, WL, bz + 1, D - 2, { name: 'Family room' }), box(1, WL, 1, bz - 1, { name: backName }), box(f0, f0 + 2, 1, bz - 1, { name: 'Lower bath' }), box(rx + 1, rx + 4, 1, bz - 1, { name: 'Laundry' }), box(rx + 6, E - 1, 1, bz - 1, { name: 'Workshop' }), box(rx + 1, E - 1, bz + 1, D - 2, { name: wing ? 'Rec room' : 'Garage' }), ...(wing ? [box(...wing.box, { name: wing.name })] : [])] }];
+  const H = { plans, sx, sy, sz, cells, roofTag, at, o, G, L, LC, U, UC, MC: UC, M: U, cutX: X(f0 + 1), box: [Math.min(X(-1), X(EW + 1)), Math.max(X(-1), X(EW + 1)), MB - 1, MB + D + 4], ducts: kitOut.ducts.map(([x, y, z]) => [X(x), y, z + MB]), vents: kitOut.vents.map(([name, x, y, z]) => [name, X(x), y, z + MB]), rooms: rooms.map(([name, x, y, z]) => ({ name, x: X(x), y, z: z + MB })), door: [X(ex), F + 1, D - 1 + MB], splitX: [Math.min(X(0), X(E)), Math.max(X(0), X(E))], foot: [X(ex), G + 1, sz], facts: { w: EW + 1, d: D, name: wing ? 'split-entry with ' + wing.name.toLowerCase() : 'split-entry' }, area: areas([['Upper floor', (E + 1) * (uz + 1) - 5 * c], ['Lower floor', (E + 1) * D], ...(wing ? [[wing.name, wing.area]] : [])], wing ? wing.area : (E + 1 - rx) * (D - bz)) };
   H.reach = reachable(H);
   H.score = 100 - (H.rooms.length - H.reach.length) * 50 + (o.chimney ? 3 : 0) + (c ? 3 : 0) - Math.abs(WL / WR - .65) * 10;
   return H;
 }
 
+
+// ---- roof shapes. Each returns half blocks above the eave at (x, z), for walls standing at x0, x1, z0 and z1.
+const MODERN = /^(shed|flat|butterfly)$/;
+function roofShape(kind, x0, x1, z0, z1) {
+  const mx = (x0 + x1) / 2, c0 = Math.round(mx) - 4, ridge = Math.floor((z1 - z0 + 2) / 2);
+  return (x, z) => {
+    const back = z - z0 + 1, street = z1 + 1 - z, a = Math.min(back, street), b = Math.min(x - x0 + 1, x1 + 1 - x), h = Math.min(a, b);
+    switch (kind) {
+      case 'front': return b;
+      case 'hip': return h;
+      case 'gambrel': return a < 4 ? a * 2 : 6 + Math.floor((a - 2) / 2);
+      case 'saltbox': return Math.min(street, back < 3 ? back : 2 + Math.floor((back - 2) * .55));
+      case 'dutch': return b > 3 ? a : h;
+      case 'mansard': return [0, 3, 6, 7][Math.min(3, h)];
+      case 'shed': return Math.min(10, 2 + Math.max(0, Math.floor(back / 2)));
+      case 'flat': return 2;
+      case 'butterfly': return 2 + Math.min(8, Math.floor(Math.abs(x - mx) * .6));
+      case 'cross': return street < back ? Math.max(a, Math.min(x - c0 + 1, c0 + 9 - x, ridge)) : a;
+      default: return a;
+    }
+  };
+}
+
+// Attached garage or carport, one story at lawn level, on the end of any house. x runs from the shared wall E to EW.
+const wingWidth = n => n === 1 ? 10 : n * 6 + 2;
+function garageWing(K, o, { E, EW, z0, z1, cap, D, dz }) {
+  const { P, put, get, fill, base, inner, trim, pane, paneX, door, lamp, span, plank, wood, lay, setTag, rooms, plant, leafy, leaf, MF } = K;
+  const G = 3, C = G + 5, car = o.wing === 'carport', n = o.bays, I = EW - E - 1;
+  fill(E + 1, 0, z0, EW, G - 1, z1, base);
+  fill(E + 1, G, z0, EW, G, z1, 'smooth_stone');
+  for (let x = E + 1; x <= EW; x++) for (let z = z0; z <= z1; z++) {
+    const edge = x === EW || z === z0 || z === z1; if (!edge) { put(x, C, z, car ? plank : inner); continue; }
+    const post = (x === EW || x === E + 1 || (x - E) % 6 === 0) && (z === z0 || z === z1) || (x === EW && (z - z0) % 5 === 0);
+    if (car) { if (post) for (let y = G + 1; y < C; y++) trim(x, y, z); put(x, C, z, plank); }
+    else for (let y = G + 1; y <= C; y++) (x === EW && (z === z0 || z === z1) && y < C) ? trim(x, y, z) : put(x, y, z, y < G + 3 ? base() : P.siding);
+  }
+  const w = n === 1 ? I - 2 : 5, a0 = E + 1 + Math.floor((I - (w * n + n - 1)) / 2), bays = Array.from({ length: n }, (_, i) => [a0 + i * (w + 1), a0 + i * (w + 1) + w - 1]);
+  if (!car) {
+    for (const [a, b] of bays) {
+      fill(a, G + 1, z1, b, G + 3, z1, o.open ? 'air' : P.gdoor);
+      if (!o.open) for (let x = a + 1; x < b; x += 2) put(x, G + 3, z1, 'glass_pane');
+      for (let x = a; x <= b; x++) put(x, G + 4, z1, plank);
+    }
+    const m = (z0 + z1) >> 1; paneX(EW, m - 1, m + 1, G + 2, G + 3);
+    door(EW - 2, G + 1, z0, wood, 'south'); pane(E + 3, E + 5, G + 2, G + 3, z0);
+  }
+  const end = /hip|dutch|mansard/.test(o.roof), h = (x, z) => MODERN.test(o.roof) ? 1 : Math.min(z - z0 + 1, z1 + 1 - z, cap, end ? EW + 1 - x : 99);
+  setTag(1);
+  for (let x = E + 1; x <= EW + 1; x++) for (let z = z0 - 1; z <= z1 + 1; z++) {
+    const q = h(x, z), y = C + Math.floor(q / 2), edge = x === EW || z === z0 || z === z1, now = get(x, y, z);
+    if (x === EW && q > 1) for (let v = C; v < y; v++) put(x, v, z, P.siding);
+    if (MODERN.test(o.roof)) { if (!get(x, C + 1, z)) put(x, C + 1, z, P.roof + '_slab', { type: 'bottom' }); }
+    else if (!now || q < 2 || now.n === inner) lay(x, z, q, C, edge);
+  }
+  for (let x = E + 1; x < EW; x++) for (let z = z0 + 1; z < z1; z++) { const b = get(x, C, z); if (b && (b.n === inner || b.n === plank)) put(x, C, z, b.n); }   // the ceiling hides with the roof
+  setTag(0);
+  for (let x = E + 4; x < EW; x += 5) for (const z of [z0 + 3, z1 - 3]) lamp(x, C - 1, z);
+  fill(bays[0][0] - 1, G, z1 + 1, bays[n - 1][1] + 1, G, D - 1 + MF, P.drive);
+  if (!car) for (let z = z0 + 1; z < z1; z += 2) plant(EW + 1, z, leafy, leaf);
+  const name = car ? 'Carport' : 'Garage';
+  rooms.push([name, E + 2, G + 1, dz]);
+  return {
+    name, bays, d0: bays[0][0] - 1, area: I * (z1 - z0 + 1) + z1 - z0 + 1, box: [E + 1, EW - 1, z0 + 1, z1 - 1], zone: [E + 1, EW + 2, -5, D + 2], y: G + 1,
+    furnish: dec => dec.room({ kind: 'garage', y: G + 1, x0: E + 1, x1: EW - 1, z0: z0 + 1, z1: z1 - 1, keep: [[E + 2, dz], ...(car ? [] : [[EW - 2, z0 + 1]])], cars: bays.map(([a, b]) => Math.round((a + b) / 2)) }),
+  };
+}
+
+const DEPTH_SIZES = {
+  small: { p: [12, 12], kw: [7, 7], md: [11, 11], back: [13, 13], front: [15, 15], a: [8, 8] },
+  medium: { p: [12, 14], kw: [7, 8], md: [11, 12], back: [13, 14], front: [15, 16], a: [8, 9] },
+  large: { p: [14, 17], kw: [8, 10], md: [12, 13], back: [14, 15], front: [16, 17], a: [9, 11] },
+  huge: { p: [17, 21], kw: [10, 13], md: [13, 15], back: [15, 17], front: [17, 19], a: [11, 14] },
+};
+
+// Splits that step from front to back. Back-split: one story at the street with two half-levels behind it.
+// Front-split: the garage and bedrooms face the street and the main floor runs behind them, with the door beside.
+// `a` counts blocks from the wall the two halves share (z = S) into the split half; Z(a) turns it into z.
+function buildDepthSplit(o) {
+  const { A, s0, p, E, md, SD, c, flip } = o, full = o.porch === 'full', k = full ? o.k + 1 : 1;
+  const S = flip ? md : SD, dir = flip ? 1 : -1, zf = flip ? S : S + md, D = flip ? S + SD + 1 : zf + 1 + k, SU = SD + c;
+  const EW = o.wing ? E + wingWidth(o.bays) : E, Z = a => S + dir * a;
+  const M = 4, G = 3, L = 1, U = 8, LC = 6, MC = 9, UC = 13;
+  const kitOut = kit(o, EW, D);
+  const { R, P, MX, MB, MF, sx, sy, sz, cells, roofTag, at, X, setTag, put, get, fill, base, inner, wood, plank, trim, door, lamp, rooms, pane, paneX, shutters, span, divide, lay, seal, stair, leaf, leafy, flowers, plant, tree, backYard, fenceYard, joinUp, dress, frontGarden, cutDrive, DUCT } = kitOut;
+  const fa = (x0, y0, a0, x1, y1, a1, n, q) => fill(x0, y0, Math.min(Z(a0), Z(a1)), x1, y1, Math.max(Z(a0), Z(a1)), n, q);
+  const into = flip ? 'south' : 'north', out = flip ? 'north' : 'south';
+  const mi0 = flip ? 1 : S + 1, mi1 = flip ? S - 1 : zf - 1, lz = Math.min(Z(0), Z(SD)), hz = Math.max(Z(0), Z(SD)), lu = Math.min(Z(0), Z(SU)), hu = Math.max(Z(0), Z(SU));
+  const inSplit = (x, z) => x >= A && x <= E && z >= lu && z <= hu;
+  const paneA = (x, a0, a1, y0, y1) => paneX(x, Math.min(Z(a0), Z(a1)), Math.max(Z(a0), Z(a1)), y0, y1);
+
+  // ---- roof heights
+  const mainEnd = zf + (full ? k : 1), modern = MODERN.test(o.roof), hipped = /hip|dutch|mansard/.test(o.roof), gabled = !flip && !full && /front|cross/.test(o.roof);
+  const mainN = (x, z) => {
+    const side = hipped ? Math.min(x + 1, E + 1 - x) : 99;
+    if (flip && x < A) return modern ? 5 : Math.min(z + 1, mainEnd - z, side);
+    const d = flip ? z + 1 : mainEnd - z;
+    if (gabled) return Math.min(x + 1, E + 1 - x);
+    return Math.min(8, modern ? 5 + Math.max(0, Math.floor((d - 3) / 3)) : d, side);
+  };
+  const upN = roofShape(o.roof, A, E, lu, hu), abs = n => n;
+
+  // ---- main floor shell
+  const mz0 = flip ? 0 : S + 1, mz1 = flip ? S : zf;
+  fill(0, 0, mz0, E, M - 1, mz1, base);
+  fill(1, M, mi0, E - 1, M, mi1, P.floor);
+  const mainWall = (x, z) => {
+    const street = z === zf, corner = (x === 0 || x === E) && (z === zf || z === 0);
+    put(x, M, z, base());
+    for (let y = M + 1; y < Math.max(MC, MC + Math.floor(mainN(x, z) / 2)); y++)
+      corner && y < MC ? trim(x, y, z) : put(x, y, z, y < MC && (y === M + 1 || (street && o.brickFront)) ? base() : P.siding);
+  };
+  for (let z = mz0; z <= mz1; z++) { mainWall(0, z); if (!flip || z < S) mainWall(E, z); }
+  for (let x = 0; x <= E; x++) { if (flip) mainWall(x, 0); if (!flip || x < A) mainWall(x, zf); }
+  fill(1, MC, mi0, E - 1, MC, mi1, inner);
+
+  // ---- split half shell: masonry below, siding above
+  fill(A, 0, lz, E, 0, hz, base);
+  fa(A + 1, L, 1, E - 1, L, SD - 1, flip ? (x, y, z) => z > Z(7) ? 'smooth_stone' : P.floor : P.floor);
+  fill(A + 1, L + 1, lz + 1, E - 1, UC - 1, hz - 1, 'air');
+  for (let x = A; x <= E; x++) for (let z = lz; z <= hz; z++) if (x === A || x === E || z === lz || z === hz) fill(x, L, z, x, U - 1, z, base);
+  fill(A, U, lu, E, U, hu, P.siding);
+  fill(A + 1, U, lu + 1, E - 1, U, hu - 1, P.floor);
+  for (let x = A; x <= E; x++) for (let z = lu; z <= hu; z++) {
+    if (!(x === A || x === E || z === lu || z === hu)) continue;
+    const corner = (x === A || x === E) && (z === lu || z === hu);
+    put(x, U, z, plank);
+    for (let y = U + 1; y < Math.max(UC, UC + Math.floor(upN(x, z) / 2)); y++) corner && y < UC ? trim(x, y, z) : put(x, y, z, P.siding);
+  }
+  fill(A + 1, UC, lu + 1, E - 1, UC, hu - 1, inner);
+  fill(A + 1, LC, lz + 1, E - 1, LC, hz - 1, inner);
+  fill(A + 1, M + 1, S, E - 1, MC - 1, S, inner);              // the shared wall is an indoor wall on the main floor
+  fill(A + 1, M, S, E - 1, M, S, P.floor);
+
+  // ---- partitions
+  const w0 = s0 + 2, w1 = s0 + 5;
+  fa(w0, L + 1, 1, w0, U - 1, flip ? 6 : SD - 1, inner);
+  fa(flip ? A + 1 : w0, L + 1, 7, E - 1, U - 1, 7, inner);
+  fa(A + 1, U + 1, 7, E - 1, UC - 1, 7, inner);                // bedrooms | hall
+  fa(A + 1, U + 1, 4, w0, UC - 1, 4, inner); fa(w1, U + 1, 4, E - 1, UC - 1, 4, inner);
+  fa(w0, U + 1, 1, w0, UC - 1, 4, inner); fa(w1, U + 1, 1, w1, UC - 1, 4, inner);
+  fa(w1, LC, 1, w1, U - 1, 3, inner);                          // closes the gap off from the stairwell
+  fill(p, M + 1, mi0, p, MC - 1, mi1, inner);
+  const oz = mi0 + 6; fill(p, M + 1, oz, p, M + 3, oz + 1, 'air');
+
+  // ---- the two half flights, side by side
+  for (const x of [s0 + 3, s0 + 4]) {
+    fa(x, M + 1, 0, x, M + 4, 0, 'air'); fa(x, LC, 1, x, U, 3, 'air');
+    for (let i = 1; i < 4; i++) fa(x, L + 1, i, x, M + i, i, inner);
+    for (let i = 0; i < 4; i++) stair(x, M + 1 + i, Z(i), into);
+  }
+  for (const x of [s0, s0 + 1]) {
+    fa(x, M + 1, 0, x, M + 3, 0, 'air'); stair(x, M, S, out);
+    put(x, LC, Z(1), 'air'); put(x, LC + 1, Z(1), inner);
+    fa(x, L + 1, 1, x, M - 2, 1, inner);
+    stair(x, M - 1, Z(1), out); stair(x, M - 2, Z(2), out);
+  }
+
+  // ---- rooms. Each knows its floor, box, what goes in it, and the cells by its doors.
+  const list = [], room = (name, kind, y, x0, x1, za, zb, keep, more) => { const r = { name, kind, y, x0, x1, z0: Math.min(za, zb), z1: Math.max(za, zb), keep, ...more }; list.push(r); rooms.push([name, keep[0][0], y, keep[0][1]]); return r; };
+  const F = M + 1, B = U + 1, N = L + 1, dx = flip ? A - 2 : p - 3, lc = Math.round((mi0 + mi1) / 2), dz = mi0 + 7, near = Z(-1), backDoor = flip ? 3 : 0;
+  room('Living room', 'living', F, 1, p - 1, mi0, mi1, [[dx, mi1], [dx, mi1 - 1], [p - 1, oz], [p - 1, oz + 1], ...[0, 1, 3, 4].map(i => [s0 + i, near]), ...(o.chimney ? [[1, lc]] : []), ...(backDoor ? [[backDoor, 1]] : [])], { fire: o.chimney ? lc : 0 });
+  room('Kitchen', 'kitchen', F, p + 1, E - 1, mi0, mi0 + 4, [[p + 2, mi0 + 4], [E - 1, mi0 + 4]], { open: true });
+  room('Dining area', 'dining', F, p + 1, E - 1, mi0 + 5, mi1, [[p + 1, oz], [p + 1, oz + 1], [p + 2, mi0 + 5], ...(o.wing ? [[E - 1, dz]] : [])]);
+
+  // upper half-level: small rooms either side of the stairs, a cross hall, then the bedrooms
+  const small = [];
+  for (const [a, b] of [[A + 1, s0 - 1], [w1 + 1, E - 1]]) {
+    const w = b - a + 1;
+    if (w < 3) { if (w > 0) fa(a, U + 1, 1, b, UC - 1, 3, inner); continue; }
+    if (w >= 9) { small.push([a, b - 6], [b - 4, b]); fa(b - 5, U + 1, 1, b - 5, UC - 1, 3, inner); } else small.push([a, b]);
+  }
+  const bath = small.filter(q => q[1] - q[0] > 2).sort((a, b) => (a[1] - a[0]) - (b[1] - b[0]))[0] || small[0], names = ['Study', 'Sewing room', 'Library'];
+  for (const q of small) {
+    const [a, b] = q, x = a + 1, isBath = q === bath;
+    door(x, B, Z(4), 'oak', into);
+    if (a === A + 1) paneA(A, 2, 2, isBath ? U + 3 : U + 2, U + 3);
+    if (b === E - 1) paneA(E, 2, 2, isBath ? U + 3 : U + 2, U + 3);
+    if (isBath) fa(a, U, 1, b, U, 3, 'smooth_quartz');
+    room(isBath ? 'Bathroom' : names.shift(), isBath ? 'bath' : 'study', B, a, b, Z(1), Z(3), [[x, Z(3)]]);
+  }
+  paneA(A, 5, 6, U + 2, U + 3); paneA(E, 5, 6, U + 2, U + 3);
+  const far = Z(SU), facing = flip ? 'south' : 'north', eb = E - 4, beds = divide(A + 1, eb - 1, Math.max(1, Math.min(o.beds, Math.floor((eb - A) / 6))));
+  fa(eb, U + 1, 8, eb, UC - 1, SU - 1, inner);
+  beds.forEach(([a, b], i) => {
+    const last = i === beds.length - 1;
+    if (i) fa(a - 1, U + 1, 8, a - 1, UC - 1, SU - 1, inner);
+    if (o.windows > 2 + i && b - a >= 4) { const q = span(a, b, 5); pane(q[0], q[0] + 1, U + 2, U + 3, far); pane(q[1] - 1, q[1], U + 2, U + 3, far); }
+    else { const w = span(a, b, 3); pane(w[0], w[1], U + 2, U + 3, far); shutters(w[0], w[1], U + 2, U + 3, far, facing); if (o.boxes) for (let x = w[0]; x <= w[1]; x++) put(x, U + 1, far + dir, 'flowering_azalea_leaves', leaf); }
+    door(a + 1, B, Z(7), 'oak', into);
+    room(last ? 'Main bedroom' : 'Bedroom ' + (i + 2), last ? 'main' : 'bedroom', B, a, b, Z(8), Z(SU - 1), [[a + 1, Z(8)], ...(last ? [[b, Z(8)]] : [])]);
+  });
+  door(eb, B, Z(8), 'oak', 'east');
+  { const w = span(eb + 1, E - 1, 1); pane(w[0], w[1], U + 3, U + 3, far); }
+  fa(eb + 1, U, 8, E - 1, U, SU - 1, 'smooth_quartz');
+  room('Ensuite', 'bath', B, eb + 1, E - 1, Z(8), Z(SU - 1), [[eb + 1, Z(8)]]);
+
+  // lower half-level
+  let bays = [], fx = E - 1, fz = Z(flip ? 8 : 6);
+  door(w0, N, Z(5), 'oak', 'east');
+  const foot = [[s0, Z(3)], [s0 + 1, Z(3)], [s0 + 1, Z(5)]];
+  if (flip) {
+    room('Laundry', 'laundry', N, A + 1, s0 + 1, Z(1), Z(6), [...foot, [s0, Z(6)]]);
+    room('Den', 'den', N, w0 + 1, E - 1, Z(1), Z(6), [[w0 + 1, Z(5)]]);
+    paneX(E, Z(3), Z(5), M, M + 1);
+    door(s0, N, Z(7), 'oak', 'south');
+    const I = E - A - 1, bn = o.bays === 3 && I < 19 ? 2 : o.bays, w = bn === 1 ? Math.min(I - 5, 8) : Math.min(5, Math.floor((I - 1 - bn) / bn));
+    const a0 = bn === 1 ? E - 1 - w : span(A + 1, E - 1, w * bn + bn - 1)[0]; bays = Array.from({ length: bn }, (_, i) => [a0 + i * (w + 1), a0 + i * (w + 1) + w - 1]);
+    for (const [a, b] of bays) {
+      fill(a, L + 1, D - 1, b, L + 3, D - 1, 'air'); fill(a, L + 4, D - 1, b, L + 4, D - 1, plank);
+      if (!o.open) { fill(a, L + 1, D - 2, b, L + 2, D - 2, P.gdoor); pane(a, b, L + 3, L + 3, D - 2); fill(a, L + 4, D - 2, b, L + 4, D - 2, P.gdoor); }
+    }
+    room('Garage', 'garage', N, A + 1, E - 1, Z(8), D - 3, [[s0, Z(8)]], { cars: bays.map(([a, b]) => Math.round((a + b) / 2)) });
+    cutDrive(bays[0][0] - 1, bays[bays.length - 1][1] + 1, D, L, G);
+  } else {
+    room('Family room', 'family', N, A + 1, s0 + 1, Z(1), Z(SD - 1), [...foot, [s0 + 1, Z(9)]]);
+    const w = span(A + 1, s0 + 1, 4); pane(w[0], w[1], M, M + 1, 0); paneA(0, 6, 8, M, M + 1);
+    const wet = E - w0 >= 11 ? E - 5 : 0;
+    if (wet) {
+      fa(wet, L + 1, 1, wet, LC - 1, 6, inner); door(wet, N, Z(5), 'oak', 'east'); fx = wet - 1;
+      fa(wet + 1, L, 1, E - 1, L, 6, 'smooth_stone');
+      room('Lower bath', 'bath', N, wet + 1, E - 1, Z(1), Z(6), [[wet + 1, Z(5)]]);
+    }
+    room('Laundry', 'laundry', N, w0 + 1, wet ? wet - 1 : E - 1, Z(1), Z(6), [[w0 + 1, Z(5)], ...(wet ? [[wet - 1, Z(5)]] : [])]);
+    door(w0, N, Z(9), 'oak', 'east');
+    const g = span(w0 + 1, E - 1, 4); pane(g[0], g[1], M, M + 1, 0);
+    room('Guest room', 'main', N, w0 + 1, E - 1, Z(8), Z(SD - 1), [[w0 + 1, Z(9)]]);
+  }
+
+  // ---- main floor windows and doors
+  door(dx, F, zf, P.door, 'north'); pane(dx + 1, dx + 1, F, F + 1, zf);
+  fill(dx, M + 3, zf, dx + 1, M + 3, zf, plank);
+  const free = dx - 2;
+  if (o.mainwin === 'two' && free >= 7) for (const a of [2, free - 1]) { pane(a, a + 1, M + 2, M + 3, zf); shutters(a, a + 1, M + 2, M + 3, zf, 'south'); }
+  else { const w = span(1, free, Math.max(2, Math.min(free - 2, o.pic))); pane(w[0], w[1], M + 2, M + 4, zf); }
+  if (!flip) { const w = span(p + 1, E - 1, 4); pane(w[0], w[1], M + 2, M + 3, zf); shutters(w[0], w[1], M + 2, M + 3, zf, 'south'); }
+  else {
+    door(backDoor, F, 0, wood, 'south'); pane(backDoor + 2, backDoor + 5, M + 2, M + 3, 0);
+    const w = span(p + 2, E - 1, 3); pane(w[0], w[1], M + 2, M + 3, 0);
+  }
+  if (!o.wing) paneX(E, dz - 1, dz + 1, M + 2, M + 3);
+  if (o.chimney) {
+    fill(-1, G, lc - 1, -1, MC + 6, lc + 1, base); fill(0, M, lc - 1, 0, M + 3, lc + 1, base);
+    put(0, F, lc, 'campfire', { facing: 'east', lit: 'true' }); fill(1, M, lc - 1, 1, M, lc + 1, base);
+  } else paneX(0, lc - 1, lc + 1, M + 2, M + 3);
+
+  // ---- porch, steps and front walk
+  const zp = zf + k, walkEnd = D + MF - 1, px0 = full ? 0 : dx - 1, px1 = full ? (flip ? A - 1 : E) : dx + 1;
+  fill(px0, G, zf + 1, px1, G, zp, base); fill(px0, M, zf + 1, px1, M, zp, P.drive);
+  if (full) for (let x = px0; x <= px1; x++) {
+    const post = x === px0 || x === px1 || x === dx - 2 || (x > dx + 2 && (x - dx) % 6 === 2);
+    if (post) for (let y = F; y < MC + Math.floor(mainN(x, zp) / 2); y++) trim(x, y, zp); else if (Math.abs(x - dx) > 1) put(x, F, zp, wood + '_fence');
+  }
+  for (let x = dx - 1; x <= dx + 1; x++) { put(x, M, zp + 1, P.step + '_stairs', { facing: 'north', half: 'bottom', shape: 'straight' }); for (let z = zp + 1; z <= walkEnd; z++) put(x, G, z, P.drive); }
+  put(dx - 1, M + 3, zf + 1, 'wall_torch', { facing: 'south' });
+  if (flip) {
+    fill(1, M, -4, 8, M, -1, plank);
+    for (const x of [3, 4]) stair(x, M, -5, 'south');
+    for (let x = 1; x < 9; x++) if (x !== 3 && x !== 4) put(x, F, -4, wood + '_fence');
+    for (let z = -3; z < 0; z++) for (const x of [1, 8]) put(x, F, z, wood + '_fence');
+  }
+
+  // ---- roofs. Where the two meet, the higher one wins.
+  const mainTop = (x, z) => 2 * MC + mainN(x, z), upTop = (x, z) => 2 * UC + upN(x, z), ends = (x, z) => z >= mainEnd ? z === mainEnd && (!flip || x < A) : true;
+  const isMain = (x, z) => x >= -1 && x <= E + 1 && (flip ? z >= -1 && (z < S || (x < A && z <= mainEnd)) : z > S && z <= mainEnd);
+  const isUp = (x, z) => x >= A - 1 && x <= E + 1 && z >= lu - 1 && z <= hu + 1;
+  setTag(1);
+  for (let x = -1; x <= E + 1; x++) for (let z = Math.min(-1, lu - 1); z <= Math.max(mainEnd, hu + 1); z++) {
+    const m = isMain(x, z), u = isUp(x, z), over = gabled && z <= S && z >= lu && mainTop(x, z) > upTop(x, z);
+    if (o.chimney && x === -1 && Math.abs(z - lc) < 2) continue;
+    if ((m || over) && (!u || !inSplit(x, z) || over)) lay(x, z, mainN(x, z), MC, x === 0 || (x === E && !inSplit(x, z)) || z === zf || (flip && z === 0));
+    if (u && !over && !(m && mainTop(x, z) >= upTop(x, z))) lay(x, z, upN(x, z), UC, x === A || x === E || z === lu || z === hu);
+  }
+  seal((x, z) => isMain(x, z) ? mainN(x, z) : null, -1, E + 1, -1, mainEnd, MC, P.siding);
+  seal((x, z) => isUp(x, z) ? upN(x, z) : null, A - 1, E + 1, lu - 1, hu + 1, UC, o.roof === 'dutch' ? P.siding : null);
+  for (let x = 3; x < E; x += 6) {
+    if (mainN(x, lc) >= 4 && !get(x, MC + 1, lc)) put(x, MC + 1, lc, 'lantern', { hanging: 'false' });
+    const z = (lu + hu) >> 1; if (x > A && upN(x, z) >= 4 && !get(x, UC + 1, z)) put(x, UC + 1, z, 'lantern', { hanging: 'false' });
+  }
+  for (let x = 0; x <= E; x++) for (let z = Math.min(0, lu); z <= Math.max(zf, hu); z++) { const y = inSplit(x, z) ? UC : MC, b = get(x, y, z); if (b && b.n === inner) put(x, y, z, inner); }
+  setTag(0);
+
+  // ---- garage wing beside the kitchen
+  const wing = o.wing && garageWing(kitOut, o, { E, EW, z0: zf - 13, z1: zf - 1, cap: 3, D, dz });
+  if (wing) { door(E, F, dz, 'oak', 'east'); put(E + 1, G + 1, dz, wood + '_stairs', { facing: 'west', half: 'bottom', shape: 'straight' }); }
+
+  // ---- lighting, duct shaft and furniture
+  for (const r of list) { const y = r.y === N ? LC - 1 : r.y === F ? MC - 1 : UC - 1, z = (r.z0 + r.z1) >> 1; for (let x = Math.min(r.x1, r.x0 + 3); x <= r.x1; x += 7) if (!get(x, y, z) && isFull(get(x, y + 1, z)?.n)) lamp(x, y, z); }
+  for (let x = A + 3; x < E; x += 7) lamp(x, UC - 1, Z(5));
+  dress(inSplit, MC, UC);
+  kitOut.furnace(fx, N, fz, LC);
+  setTag(4); fa(s0, U + 1, 1, s0 + 1, UC - 1, 3, DUCT); setTag(0);
+  if (o.furnish) {
+    const dec = decorator(kitOut, o, rngFrom(o.seed + '/rooms'));
+    for (const r of list) {
+      if (r.kind === 'bedroom' && r.x1 - r.x0 >= 5 && r.z1 - r.z0 >= 6 && flip) r.keep.push(dec.closet(B, r.x1 - 2, r.x1, Z(8), 1, 'oak_planks', 4));
+      dec.room(r);
+    }
+    if (wing) wing.furnish(dec);
+    dec.runner(B, A + 2, Math.min(Z(5), Z(6)), E - 2, Math.min(Z(5), Z(6)));
+    if (!get(dx, F, mi1)) put(dx, F, mi1, P.rug + '_carpet');
+  }
+
+  // ---- ducts: a run between the half-levels, and a shaft to a second run over the main floor
+  {
+    const { carve, enclose, supply } = kitOut, gap = U - 1, v = (r, kind) => [r.name, r.x0, r.x1, r.z0, r.z1, kind];
+    carve(fx, LC, fz); carve(fx, gap, fz);
+    const ok = (x, y, z) => { const b = get(x, y + 1, z); return !!b && (isFull(b.n) || b.n === 'iron_trapdoor'); };
+    supply([...list.filter(r => r.y === B).map(r => { const q = v(r, 'floor'); if (c) flip ? q[4] = Math.min(q[4], Z(SD - 1)) : q[3] = Math.max(q[3], Z(SD - 1)); return q; }), ...list.filter(r => r.y === N).map(r => v(r, 'ceil'))], gap, Z(7), fx, ok);
+    for (let x = Math.min(fx, s0 + 1); x <= Math.max(fx, s0 + 1); x++) carve(x, gap, Z(7));
+    for (let a = 2; a < 7; a++) carve(s0 + 1, gap, Z(a));
+    enclose(gap, false, A + 1, E - 1, lz + 1, hz - 1);
+    for (let y = U; y <= MC + 1; y++) carve(s0 + 1, y, Z(2));
+    setTag(2);
+    for (const a of [1, 0, -1]) carve(s0 + 1, MC + 1, Z(a));
+    supply(list.filter(r => r.y === F).map(r => v(r, 'ceil')), MC + 1, Z(-2), s0 + 1, (x, y, z) => [-1, 0, 1].every(d => mainN(x + d, z) >= 5));
+    enclose(MC + 1, true, 0, 0, 0, 0, 3);
+    setTag(0);
+  }
+
+  // ---- planting
+  for (let x = 0; x < dx - 1; x++) plant(x, full ? zp + 1 : zf + 1, x % 3 === 1 ? R.pick(flowers) : leafy, x % 3 === 1 ? undefined : leaf);
+  if (!flip) for (let x = dx + 2; x <= E; x++) plant(x, full ? zp + 1 : zf + 1, x % 3 ? leafy : R.pick(flowers), x % 3 ? leaf : undefined);
+  for (let z = 1; z < hu - 1; z += 2) plant(E + 1, z, leafy, leaf);
+  tree(R.int(-2, Math.max(-1, dx - 7)), D + R.int(6, 7), R.int(5, 6));
+  if (!flip && E - p > 6 && R.chance(.6)) tree(R.int(p + 1, E - 2), D + R.int(6, 7), R.int(4, 5));
+  const yx0 = flip ? 11 : 3, yx1 = Math.min(E - 1, yx0 + 12);
+  backYard(yx0, yx1, -MB + 2, -4, () => tree(R.int(yx0 + 1, yx1 - 2), -5, R.int(5, 6)));
+  if (MB > 9 && R.chance(.6)) tree(E - 1, -MB + 3, R.int(5, 6));
+  fenceYard(E);
+  for (let i = 0; i < 9; i++) plant(R.int(-MX, dx - 3), D + R.int(2, MF - 1), R.pick(flowers));
+  put(dx - 3, G + 1, walkEnd, wood + '_fence'); put(dx - 3, G + 2, walkEnd, 'barrel', { facing: 'south' });
+  frontGarden(zf + 1, D);
+  joinUp();
+
+  // ---- what the plan sheets show
+  const box = (x0, x1, z0, z1, more) => ({ x0: Math.min(X(x0), X(x1)), x1: Math.max(X(x0), X(x1)), z0: z0 + MB, z1: z1 + MB, ...more });
+  const named = ys => list.filter(r => ys.includes(r.y)).map(r => box(r.x0, r.x1, r.z0, r.z1, { name: r.name }));
+  const plans = [
+    { name: 'Main and upper floors', view: box(-2, EW + 2, -5, D + 2), house: box(0, EW, Math.min(0, lu), Math.max(zf, hu)), zones: [box(-2, E + 2, -5, D + 2, { y: M + 1 }), box(A, E, lu, hu, { y: U + 1 }), ...(flip ? [] : [box(-2, E + 2, -5, S, { y: U + 1 })]), ...(wing ? [box(...wing.zone, { y: wing.y })] : [])],
+      garage: wing && !wing.name.startsWith('Car') ? wing.bays.map(([a, b]) => ({ ...box(a, b, 0, 0), z: zf - 1 + MB })) : undefined, rooms: [...named([F, B]), ...(wing ? [box(...wing.box, { name: wing.name })] : [])] },
+    { name: 'Lower floor', view: box(A - 1, E + 2, flip ? S - 1 : -2, flip ? D + 4 : S + 1), house: box(A, E, lz, hz), zones: [box(A, E + (flip ? 2 : 0), lz - 2, flip ? D + 4 : S, { y: L + 1 })], garage: flip ? bays.map(([a, b]) => ({ ...box(a, b, 0, 0), z: D - 2 + MB })) : undefined, rooms: named([N]) }];
+  const gx = x => o.garage === 'left' ? sx - 1 - x - MX : x - MX;
+  const H = { plans, sx, sy, sz, cells, roofTag, at, o, M, G, U, L, LC, MC, UC, cutX: X(s0 + 3), split: (x, z) => inSplit(gx(x), z - MB), box: [Math.min(X(-1), X(EW + 1)), Math.max(X(-1), X(EW + 1)), MB - 1, MB + Math.max(D, hu + 1) + 1], ducts: kitOut.ducts.map(([x, y, z]) => [X(x), y, z + MB]), vents: kitOut.vents.map(([name, x, y, z]) => [name, X(x), y, z + MB]), rooms: rooms.map(([name, x, y, z]) => ({ name, x: X(x), y, z: z + MB })), door: [X(dx), M + 1, zf + MB], splitX: [Math.min(X(A), X(E)), Math.max(X(A), X(E))], foot: [X(dx), G + 1, sz], facts: { w: EW + 1, d: Math.max(zf, hu) + 1 - Math.min(0, lu), name: flip ? 'front-split' : 'back-split' },
+    area: areas([['Main floor', (E + 1) * md], ['Upper floor', (E - A + 1) * (SU + 1)], ['Lower floor', (E - A + 1) * (SD + 1)], ...(wing ? [[wing.name, wing.area]] : [])], wing ? wing.area : (E - A + 1) * (SD - 6)) };
+  H.reach = reachable(H);
+  H.score = 100 - (H.rooms.length - H.reach.length) * 50 + (o.chimney ? 3 : 0) + (full ? 4 : 0) + (c ? 2 : 0);
+  return H;
+}
 
 // Floor area in square blocks, measured to the outside of the walls. The garage is kept apart, the way listings do it.
 const areas = (floors, garage) => { const total = floors.reduce((t, f) => t + f[1], 0); return { floors, garage, total, living: total - garage }; };
@@ -920,11 +1417,12 @@ function score(H, { pw, dx, fw, bays }) {
 // Fill in every material the player left open, keeping combinations that go together.
 function mixMaterials(f, R) {
   const set = (k, list) => { if (f[k] === 'any') f[k] = R.pick(list); };
-  const all = k => Object.keys(DETAILS[k].opts);
+  const all = k => Object.keys(DETAILS[k].opts).slice(0, f.rules === 'classic' ? CLASSIC[k] : undefined);
   set('siding', all('siding'));
-  const warm = /red|brown|natural|yellow/.test(f.siding), pale = /white|cream|tan|pale/.test(f.siding);
-  set('base', all('base').filter(b => !(warm && /^(red|brown)_brick/.test(b)) && !(f.siding === 'white' && b === 'white_brick')));
-  set('roofc', all('roofc').filter(c => !(c === 'red' && !pale) && !(c === 'tan' && pale) && !(/brown/.test(c) && /brown|natural/.test(f.siding))));
+  const warm = /red|brown|natural|yellow|golden|terracotta|espresso/.test(f.siding), pale = /white|cream|tan|pale|blush/.test(f.siding);
+  set('base', all('base').filter(b => !(warm && /^(red|brown)_(brick|sandstone)/.test(b)) && !(f.siding === 'white' && b === 'white_brick')));
+  set('roofc', all('roofc').filter(c => !(/^(red|clay)$/.test(c) && !pale) && !(c === 'green' && f.siding === 'teal') && !(c === 'tan' && pale) && !(/brown/.test(c) && /brown|natural/.test(f.siding))));
+  if (f.rules !== 'classic') set('shut', pale ? ['black', 'brown', 'green', 'red', 'none', 'pink'] : ['white', 'black', 'none', 'brown', 'yellow']);
   set('trim', pale ? ['brown', 'black', 'gray', 'white', 'tan'].filter(t => t !== f.siding) : ['white', 'white', 'tan', 'black']);
   set('shut', pale ? ['black', 'brown', 'green', 'red', 'none'] : ['white', 'black', 'none', 'brown']);
   for (const k of ['door', 'gdoor', 'drive', 'floor']) set(k, all(k));
@@ -936,18 +1434,23 @@ function makeHouse(opts) {
   const R = rngFrom(opts.seed);
   let best = null;
   const auto = (v, list) => v === 'any' ? R.pick(list) : v;
-  const fixed = { roof: auto(opts.roof, ['side', 'side', 'front', 'hip']), garage: auto(opts.garage, ['left', 'right']), furnish: opts.furnish, open: opts.open, size: auto(opts.size, Object.keys(SIZES)), mainwin: auto(opts.mainwin || 'any', ['picture', 'picture', 'two']) };
+  const more = opts.rules === 'expanded', N = rngFrom(opts.seed + '/more'), extra = (k, list) => opts[k] && opts[k] !== 'any' ? opts[k] : more ? N.pick(list) : list[0];
+  const palettes = more ? Object.keys(PALETTES).filter(k => k !== 'photo') : RANDOM_PALETTES;
+  const fixed = { rules: more ? 'expanded' : 'classic', roof: auto(opts.roof, more ? ['side', 'side', 'front', 'hip', 'hip', 'cross', 'cross', 'dutch', 'saltbox', 'gambrel', 'mansard', 'shed', 'flat', 'butterfly'] : ['side', 'side', 'front', 'hip']), garage: auto(opts.garage, ['left', 'right']), furnish: opts.furnish, open: opts.open, size: auto(opts.size, Object.keys(SIZES)), mainwin: auto(opts.mainwin || 'any', ['picture', 'picture', 'two']) };
   const S = SIZES[fixed.size];
   for (const k of ['siding', 'base', 'roofc', 'trim', 'shut', 'door', 'gdoor', 'drive', 'floor', 'cab']) fixed[k] = opts[k] || 'any';
   const mixed = opts.palette === 'mix' || (opts.palette === 'any' && R.chance(.75));
-  fixed.palette = mixed || opts.palette === 'any' ? R.pick(RANDOM_PALETTES) : opts.palette;
+  fixed.palette = mixed || opts.palette === 'any' ? R.pick(palettes) : opts.palette;
   if (mixed) mixMaterials(fixed, R);
-  fixed.leaf = R.pick(['oak', 'oak', 'birch', 'spruce']);
+  fixed.leaf = R.pick(more ? ['oak', 'oak', 'birch', 'spruce', 'cherry', 'dark_oak'] : ['oak', 'oak', 'birch', 'spruce']);
   fixed.rug = R.pick(['red', 'gray', 'light_blue', 'orange', 'brown', 'lime', 'white', 'cyan', 'yellow']);
-  fixed.yard = auto(opts.yard || 'any', ['pool', 'garden', 'firepit', 'lawn']);
-  const type = opts.type === 'any' ? (rngFrom(opts.seed + '/type').chance(.5) ? 'entry' : 'side') : opts.type || 'side';
+  fixed.yard = auto(opts.yard || 'any', more ? Object.keys(DETAILS.yard.opts) : ['pool', 'garden', 'firepit', 'lawn']);
+  fixed.clad = extra('clad', ['plain', 'batten', 'gable', 'panel']); fixed.land = extra('land', Object.keys(DETAILS.land.opts)); fixed.gwing = extra('gwing', ['garage', 'garage', 'garage', 'carport']);
+  const type = opts.type === 'any' ? more ? N.pick(Object.keys(TYPES)) : (rngFrom(opts.seed + '/type').chance(.5) ? 'entry' : 'side') : opts.type || 'side';
   fixed.type = type;
-  const build = type === 'entry' ? buildSplitEntry : buildSideSplit;
+  const deep = type === 'back' || type === 'front', entry = type === 'entry' || type === 'raised';
+  fixed.wing = /^(back|quad|raised)$/.test(type) ? fixed.gwing : '';
+  const build = deep ? buildDepthSplit : entry ? buildSplitEntry : buildSideSplit;
   for (let i = 0; i < 12; i++) {
     const W1 = R.int(...S.main);
     const W2 = R.int(...S.split);
@@ -956,9 +1459,13 @@ function makeHouse(opts) {
     const want = (k, key, map) => { if (opts[k] && opts[k] !== 'any') o[key] = map(opts[k]); };
     want('porch', 'porch', v => v); want('chimney', 'chimney', v => v === 'yes'); want('over', 'c', v => +(v === 'yes')); want('front', 'brickFront', v => v === 'masonry');
     const jitter = R.next() * 18;
-    if (type === 'entry') {
+    if (deep) {
+      const Z = DEPTH_SIZES[o.size], Q = rngFrom(o.seed + '/depth'), flip = type === 'front', a = Q.int(...Z.a), p = flip ? a + 9 : Q.int(...Z.p), kw = Q.int(...Z.kw);
+      Object.assign(o, { flip, A: flip ? a : 0, s0: p - 6, p, E: p + kw + 1, md: Q.int(...Z.md), SD: Q.int(...(flip ? Z.front : Z.back)), back: Q.int(9, 13), bays: +(opts.bays === 'any' ? Q.pick([1, 2, 2]) : opts.bays) });
+    }
+    if (entry) {
       const Z = ENTRY_SIZES[o.size], Q = rngFrom(o.seed + '/entry');
-      Object.assign(o, { WL: Q.int(...Z.left), WR: Q.int(...Z.right), D: Q.int(...Z.depth), back: Q.int(12, 15), fore: Q.int(12, 14), roof: opts.roof === 'any' ? Q.pick(['side', 'side', 'side', 'front', 'hip']) : opts.roof, c: opts.over === 'no' ? 0 : opts.over === 'yes' || Q.chance(.8) ? 1 : 0, bays: +(opts.bays === 'any' ? Q.pick([1, 1, 2]) : opts.bays) });
+      Object.assign(o, { WL: Q.int(...Z.left), WR: Q.int(...Z.right), D: Q.int(...Z.depth), back: Q.int(12, 15), fore: Q.int(12, 14), roof: opts.roof === 'any' ? more ? fixed.roof : Q.pick(['side', 'side', 'side', 'front', 'hip']) : opts.roof, c: opts.over === 'no' ? 0 : opts.over === 'yes' || Q.chance(.8) ? 1 : 0, bays: +(opts.bays === 'any' ? Q.pick([1, 1, 2]) : opts.bays) });
     }
     const h = build({ ...o, furnish: false });
     h.rank = h.score + jitter;
@@ -1064,4 +1571,4 @@ function zip(files) {
   }
   return new Blob([...parts, ...dir, rec([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, dirSize], [4, pos], [2, 0]])]);
 }
-if (typeof module !== 'undefined') module.exports = { setScale, sqm, sqft, bothUnits, TYPES, reachable, rngFrom, DETAILS, PALETTES, SIZES, ROOFS, makeHouse, stateName, toSchem, toLitematic, zip };
+if (typeof module !== 'undefined') module.exports = { RULES, isFull, setScale, sqm, sqft, bothUnits, TYPES, reachable, rngFrom, DETAILS, PALETTES, SIZES, ROOFS, makeHouse, stateName, toSchem, toLitematic, zip };

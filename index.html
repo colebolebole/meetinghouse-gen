@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Split-level house generator</title>
-<meta name="claude:search" content="A Minecraft house generator that designs furnished mid-century split-level houses, both side-split and split-entry (raised ranch), from a seed, with no AI needed for new designs. It works out the floor area in square feet and square meters. Pick size, roof, materials and garage, or drop in real estate listing photos to have Claude match the exterior details. Scroll an endless gallery of variations, and copy a link that opens the exact same house. Turn the house in a 3D block preview, step through it layer by layer or walk inside in first person, save a full set of house plans as a PDF, and download schematic files for WorldEdit and Litematica on Java Edition. A voxel house builder with a sky-blue scene and a brick-red control panel.">
+<meta name="claude:search" content="A Minecraft house generator that designs furnished mid-century split-level houses, in six layouts from side-split and split-entry (raised ranch) to back-split and front-split, from a seed, with no AI needed for new designs. It works out the floor area in square feet and square meters. Pick size, roof, materials and garage, or drop in real estate listing photos to have Claude match the exterior details. Scroll an endless gallery of variations, and copy a link that opens the exact same house. Turn the house in a 3D block preview, step through it layer by layer or walk inside in first person, save a full set of house plans as a PDF, and download schematic files for WorldEdit and Litematica on Java Edition. A voxel house builder with a sky-blue scene and a brick-red control panel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
 <style>
@@ -89,6 +89,7 @@ details p,details ol{margin:0 0 10px;font-size:15px}details ol{padding-left:20px
 <script>{
 const $ = id => document.getElementById(id), title = s => s.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 const OPTS = [
+  ['rules', 'Design set', Object.entries(RULES)],
   ['type', 'House type', [['any', 'Surprise me'], ...Object.entries(TYPES)]],
   ['size', 'Size', [['any', 'Surprise me'], ...Object.entries(SIZES).map(([k, v]) => [k, v.label])]],
   ['roof', 'Bedroom roof', [['any', 'Surprise me'], ...Object.entries(ROOFS)]],
@@ -96,14 +97,14 @@ const OPTS = [
   ['bays', 'Garage', [['any', 'Surprise me'], ['1', 'One wide door'], ['2', 'Two doors'], ['3', 'Three doors']]],
   ['palette', 'Materials', [['any', 'Surprise me'], ['mix', 'Random mix'], ...Object.entries(PALETTES).map(([k, v]) => [k, v.label])]],
 ];
-$('opts').innerHTML = OPTS.map(([k, l, o]) => `<div${k === 'palette' || k === 'type' ? ' style="grid-column:1/-1"' : ''}><label for="${k}">${l}</label><select id="${k}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
+$('opts').innerHTML = OPTS.map(([k, l, o]) => `<div${/^(palette|type|rules)$/.test(k) ? ' style="grid-column:1/-1"' : ''}><label for="${k}">${l}</label><select id="${k}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
 $('det').innerHTML = Object.entries(DETAILS).map(([k, d]) => `<div><label for="${k}">${d.label}</label><select id="${k}"><option value="any">Surprise me</option>${Object.entries(d.opts).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
 const VIEWS = [['out', 'Outside'], ['top', 'Main and upper floors'], ['low', 'Lower floor'], ['duct', 'Ducts'], ['cut', 'Cutaway'], ['layer', 'Layer by layer'], ['walk', 'Walk inside']];
 $('views').innerHTML = VIEWS.map(([k, t]) => `<button data-v="${k}">${t}</button>`).join('');
 
 const words = ['maple', 'birch', 'orchard', 'willow', 'cedar', 'sunset', 'ridge', 'meadow', 'juniper', 'hillcrest', 'linden', 'park'];
 const freshSeed = () => { const [w, a, b] = crypto.getRandomValues(new Uint32Array(3)); return words[w % words.length] + '-' + (a.toString(36) + b.toString(36)).slice(0, 10); };
-let S = { seed: 'maple-41', type: 'any', size: 'any', roof: 'any', garage: 'any', bays: 'any', palette: 'any', furnish: true, open: false };
+let S = { seed: 'maple-41', type: 'any', size: 'any', roof: 'any', garage: 'any', bays: 'any', palette: 'any', furnish: true, open: false, rules: 'expanded' };
 const ANY = Object.fromEntries(Object.keys(DETAILS).map(k => [k, 'any'])); S = { ...S, ...ANY };
 let planRun = 0, past = [], next = [], view = 'out', H = null;
 let layer = 7, cutAt = null, yard = true, names = true, spin = false;
@@ -157,7 +158,7 @@ function stage(h, v, reframe) {
 const spot = new THREE.Vector3();
 function label(w, h) {
   const box = $('tags'), on = w && names && H && /^(top|low|duct|layer)$/.test(view), put = [];
-  const want = !on ? [] : H.vents.map(([name, x, , z]) => ({ name, x, z, y: H.rooms.find(r => r.name === name)?.y ?? 0 })).filter(r =>
+  const want = !on ? [] : H.rooms.map(r => { const v = H.vents.find(q => q[0] === r.name); return { name: r.name, x: v ? v[1] : r.x, z: v ? v[3] : r.z, y: r.y }; }).filter(r =>
     view === 'low' ? r.y <= H.M + 1 && r.y < H.U : view === 'top' ? r.y > H.G + 1 || r.y >= H.M : view === 'duct' ? true : r.y <= layer && layer < r.y + 5);
   box.replaceChildren();
   for (const r of want) {
@@ -177,14 +178,15 @@ function theme() {
   sky.color.set(dark ? '#7d92cc' : '#e6f4ff'); sky.groundColor.set(dark ? '#4a4660' : '#a99c86'); sky.intensity = dark ? .55 : .72;
   glow.color.set(dark ? '#ffe2a8' : '#ffffff'); draw();
 }
+const upstairs = (h, x, z) => h.split ? h.split(x, z) : x >= h.splitX[0] && x <= h.splitX[1];   // is this column part of the two-story half?
 const cutHome = h => h.cutX ?? h.cutZ;
 const HIDE = {
   walk: () => () => false,
   layer: () => $('only').checked ? (x, y) => y !== layer - 1 : (x, y) => y > layer - 1,
   out: () => () => false,
-  top: h => (x, y, z, r) => (r && r < 4) || y > h.UC - 2 || (y > h.MC - 2 && (x < h.splitX[0] || x > h.splitX[1])),
-  duct: h => (x, y, z, r) => r === 1 || r === 3 || (x >= h.splitX[0] && x <= h.splitX[1] ? y >= h.U && r !== 2 && !(r === 4 && y < h.MC + 2) : y > h.MC - 2 && r !== 2),
-  low: h => (x, y) => y >= (x >= h.splitX[0] && x <= h.splitX[1] ? h.LC : h.M + 2),
+  top: h => (x, y, z, r) => (r && r < 4) || y > h.UC - 2 || (y > h.MC - 2 && !upstairs(h, x, z)),
+  duct: h => (x, y, z, r) => r === 1 || r === 3 || (upstairs(h, x, z) ? y >= h.U && r !== 2 && !(r === 4 && y < h.MC + 2) : y > h.MC - 2 && r !== 2),
+  low: h => (x, y, z) => y >= (upstairs(h, x, z) ? h.LC : h.M + 2),
   cut: h => { const c = cutAt ?? cutHome(h); return h.cutX === undefined ? (x, y, z) => z > c : h.o.garage === 'left' ? x => x > c : x => x < c; },
 };
 const ANGLE = { walk: [.5, .3], layer: [.35, .8], out: [.5, .3], top: [.35, .95], low: [.35, .95], duct: [.35, .95], cut: [.18, .22] };
@@ -320,7 +322,7 @@ marks();
 // for other people, so there the link is the artifact's address.
 const framed = (() => { try { return window.top !== window; } catch { return true; } })();
 const HOME = framed && window.claude ? 'https://claude.ai/artifact/QBxQpcoGxqUdPuXtkMzYgY' : location.href.split('#')[0];
-const CODED = ['type', 'size', 'roof', 'garage', 'bays', 'palette', 'siding', 'base', 'front', 'roofc', 'trim', 'shut', 'door', 'gdoor', 'mainwin', 'windows', 'porch', 'chimney', 'over', 'drive', 'yard', 'floor', 'cab', 'furnish', 'open'];
+const CODED = ['type', 'size', 'roof', 'garage', 'bays', 'palette', 'siding', 'base', 'front', 'roofc', 'trim', 'shut', 'door', 'gdoor', 'mainwin', 'windows', 'porch', 'chimney', 'over', 'drive', 'yard', 'floor', 'cab', 'furnish', 'open', 'clad', 'land', 'gwing', 'rules'];
 const choices = k => typeof S[k] === 'boolean' ? [false, true] : [...$(k).options].map(o => o.value);
 const print4 = h => { let n = 2166136261; for (const b of h.cells) for (const c of stateName(b)) n = Math.imul(n ^ c.charCodeAt(0), 16777619); return ((n >>> 0) % 1679616).toString(36).padStart(4, '0'); };
 const encode = () => {
@@ -366,7 +368,7 @@ $('new').onclick = () => change({ seed: freshSeed() }, true);
 $('back').onclick = () => { if (past.length) { next.push(S); S = past.pop(); build(true); } };
 $('fwd').onclick = () => { if (next.length) { past.push(S); S = next.pop(); build(true); } };
 $('seed').onchange = e => { const v = e.target.value.trim(), got = decode(v); if (got) openHouse(got); else change({ seed: v.slice(0, 40) || freshSeed() }, true); };
-for (const k of ['type', 'size', 'roof', 'garage', 'bays', 'palette', ...Object.keys(ANY)]) $(k).onchange = e => change({ [k]: e.target.value.trim() || freshSeed() }, k === 'type' || k === 'size' || k === 'seed' || k === 'garage');
+for (const k of ['rules', 'type', 'size', 'roof', 'garage', 'bays', 'palette', ...Object.keys(ANY)]) $(k).onchange = e => change({ [k]: e.target.value.trim() || freshSeed() }, k === 'rules' || k === 'type' || k === 'size' || k === 'seed' || k === 'garage');
 for (const k of ['furnish', 'open']) $(k).onchange = e => change({ [k]: e.target.checked });
 $('views').onclick = e => { const v = e.target.dataset.v; if (v) { view = v; cutAt = null; if (v === 'walk') { spin = false; marks(); } show(true); if (v === 'walk') $('cv').focus(); } };
 
@@ -459,19 +461,21 @@ $('text').oninput = () => { if (/^\s*https?:\/\/\S+\s*$/.test($('text').value) &
 const KIND = { ranch: 'a ranch', two_story: 'a two-story house', other: 'a different kind of house' };
 const FIELDS = { size: Object.keys(SIZES), roof: Object.keys(ROOFS), garage: ['left', 'right'], bays: ['1', '2', '3'], ...Object.fromEntries(Object.entries(DETAILS).map(([k, d]) => [k, Object.keys(d.opts)])) };
 const LABEL = k => OPTS.find(o => o[0] === k)?.[1] || DETAILS[k].label;
-const prompt = () => `These are photos of one house from a real estate listing. I rebuild it in Minecraft as a side-split or a split-entry, so I need its visible features as settings.
+const prompt = () => `These are photos of one house from a real estate listing. I rebuild it in Minecraft as a split-level, so I need its visible features as settings.
 
 Reply with only a JSON object:
-{"kind": one of "side_split","split_entry","ranch","two_story","other","house_seen": true or false, "settings": {...}, "missed": [up to 4 short plain sentences naming distinctive visible features the settings below cannot express]}
+{"kind": one of "side_split","split_entry","back_split","front_split","ranch","two_story","other","house_seen": true or false, "settings": {...}, "missed": [up to 4 short plain sentences naming distinctive visible features the settings below cannot express]}
 
 Allowed values in "settings". Pick the closest value. Leave a key out if the photos and text do not show it; do not guess.
 ${Object.entries(FIELDS).map(([k, v]) => `${k}: ${v.join(' | ')}`).join('\n')}
 
-kind meanings: "side_split" has a one-story section beside a two-story section. "split_entry" (also bi-level or raised ranch) has the front door on a landing between two full floors.
+kind meanings: "side_split" has a one-story section beside a two-story section. "split_entry" (also bi-level or raised ranch) has the front door on a landing between two full floors. "back_split" looks one story from the street with two half-levels behind. "front_split" has the garage and bedrooms facing the street with the one-story part behind them.
 
 What the keys mean:
 size: finished area, small under 1400 sq ft, medium 1400 to 2200, large 2200 to 3500, huge above.
-roof: over the bedroom section. "side" has its ridge parallel to the street, "front" has a gable facing the street.
+roof: over the bedroom section. "side" has its ridge parallel to the street, "front" has a gable facing the street, "cross" has both, "dutch" is a hip with small gables at the top.
+gwing: only if the garage is a separate one-story wing rather than under the bedrooms; "carport" if it has no walls or doors.
+clad: "batten" is vertical board and batten, "gable" is a different material in the gable ends, "panel" is contrasting panels above or below windows.
 garage: which side the garage is on, seen from the street. bays: number of garage doors.
 siding: main wall color above the masonry. base: walls around the garage. front: what covers the street side of the one-story section.
 shut: shutter color. over: the upper floor sticks out past the garage wall.
@@ -491,7 +495,7 @@ $('read').onclick = async () => {
     const n = Object.keys(got).length;
     if (a?.house_seen === false || !n) say('No house exterior was clear enough to read. Try a straight-on photo from the street.');
     else {
-      change({ ...ANY, type: a.kind === 'split_entry' ? 'entry' : 'side', roof: 'any', garage: 'any', bays: 'any', ...got }, true); view = 'out'; show(true);
+      change({ ...ANY, type: a.kind === 'back_split' ? 'back' : a.kind === 'front_split' ? 'front' : a.kind === 'split_entry' ? (got.gwing ? 'raised' : 'entry') : got.gwing ? 'quad' : 'side', roof: 'any', garage: 'any', bays: 'any', ...got }, true); view = 'out'; show(true);
       const left = Object.keys(FIELDS).filter(k => !(k in got)).map(k => LABEL(k).toLowerCase());
       const kind = KIND[a.kind];
       say((kind ? `This looks like ${kind}. Only split-levels can be built so far, so the colors and details match but the shape will not. ` : '') + `Set ${n} details from the photos. Fix any of them below.`,
