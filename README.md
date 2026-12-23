@@ -4,7 +4,7 @@ A Minecraft house generator that designs furnished, mid-century split-level hous
 
 It uses hand-written building rules plus seeded randomness. There is no AI involved in generating a house, and no server, account, or build step.
 
-![The generator showing a side-split house](docs/generator.png)
+![The generator showing a back-split house](docs/generator.png)
 
 ## Features
 
@@ -21,9 +21,11 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 - **Share links:** one link holds the seed and every setting
 - **Export:** `.schem` for WorldEdit and `.litematic` for Litematica
 
-![An upper floor plan](docs/floor-plan.jpg)
+![A plan of the main and upper floors](docs/floor-plan.jpg)
 
 ### House types
+
+![One example of each of the six house types](docs/house-types.jpg)
 
 | Type | Shape |
 |---|---|
