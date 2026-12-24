@@ -2,6 +2,8 @@
 
 A Minecraft generator for furnished Latter-day Saint meetinghouses and stake centers, in your browser. The layouts are inspired by the [standard plans](https://aec.churchofjesuschrist.org/standard_plans/) the Church publishes. Every building comes from a seed, so you can recreate it, share it as a link, print its plans, or paste it into a Java Edition world.
 
+> **Original designs by The Church of Jesus Christ of Latter-day Saints.** This is an unofficial fan project, not made or endorsed by the Church. See [Credits](#credits).
+
 It uses hand-written building rules plus seeded randomness. There is no AI involved in generating a building, and no server, account, or build step. It is based on [split-gen](https://github.com/colebolebole/split-genv2), a split-level house generator, and keeps its viewer, plan sheets, and export.
 
 ![A brick meetinghouse with a front steeple tower and parking on both sides](docs/meetinghouse.jpg)
@@ -127,6 +129,30 @@ Use `//undo` if it lands in the wrong place.
 
 ## Credits
 
-3D rendering uses [three.js](https://threejs.org), under the MIT License.
+### The Church of Jesus Christ of Latter-day Saints
 
-This is an unofficial fan project. It is not affiliated with or endorsed by The Church of Jesus Christ of Latter-day Saints, Mojang, or Microsoft. It contains no Church drawings, logos, or images, and no Minecraft game files or textures.
+The architecture here is the Church's work. This project exists because the Church designs these buildings with such care and shares its standard plans publicly.
+
+Full credit for the original designs goes to **[The Church of Jesus Christ of Latter-day Saints](https://www.churchofjesuschrist.org)**, its **Meetinghouse Facilities Department**, and its **[Architecture, Engineering, and Construction (AEC) Division](https://aec.churchofjesuschrist.org)**, along with the architects, engineers, and builders who worked on them.
+
+| What this project drew on | Source |
+|---|---|
+| Granger 250 Meetinghouse and Stake Center, Granger 300, Vineyard 300, and Heritage 24: floor plans and renderings | [Meetinghouse Standard Plans](https://aec.churchofjesuschrist.org/standard_plans/) |
+| Calvert 60 and 100, Creston 150 and 200, building areas, room programs, sample site plan, and exterior styles | [Design Planning Brochure, US Standard Plans](https://aec.churchofjesuschrist.org/standard_plans/Design_Planning_Brochure.pdf) (updated June 17, 2026) |
+| The Huber: exterior photo and address | [Meetinghouse Locator](https://maps.churchofjesuschrist.org/wards/184292) |
+
+The plan names, original designs, drawings, renderings, and photos belong to the Church and its rights holders. None of those files are included in this repository. The MIT license in this repository covers this project's code only, and gives no rights to the Church's designs, names, or materials.
+
+The Minecraft versions are simplified interpretations, and any mistakes in them are this project's, not the Church's. For real plans, use the Church's AEC site.
+
+These buildings are places of worship. To visit one, find a congregation with the [Meetinghouse Locator](https://maps.churchofjesuschrist.org).
+
+### Other credits
+
+- [split-gen](https://github.com/colebolebole/split-genv2), the split-level house generator this is built from
+- [three.js](https://threejs.org) for 3D rendering, under the MIT License
+- Google Maps aerial imagery, used as a reference for The Huber's roof and lot
+
+### Unofficial
+
+This is an unofficial fan project. It is not made by, affiliated with, or endorsed by The Church of Jesus Christ of Latter-day Saints, Mojang, or Microsoft. It contains no Church drawings, logos, or images, and no Minecraft game files or textures.
