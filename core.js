@@ -19,7 +19,7 @@ function rngFrom(text) {
 }
 
 // Blocks that do not fill their whole cell.
-const PARTIAL = /composter|daylight_detector|_banner|slab|stairs|pane|iron_bars|wall_torch|fence|door|carpet|_bed|lantern|campfire|cauldron|leaves|poppy|dandelion|bluet|daisy|cornflower|allium|tulip|potted|azalea|wheat|farmland|water$|air$|wall$/;
+const PARTIAL = /composter|daylight_detector|_banner|slab|stairs|pane|iron_bars|wall_torch|fence|door|carpet|_bed|(?<!sea_)lantern|campfire|cauldron|leaves|poppy|dandelion|bluet|daisy|cornflower|allium|tulip|potted|azalea|wheat|farmland|water$|air$|wall$/;
 const isFull = n => !!n && !PARTIAL.test(n);
 const WALKABLE = /air$|carpet|_door|poppy|dandelion|bluet|daisy|cornflower|allium|tulip/;
 const FLIP = { east: 'west', west: 'east', north: 'north', south: 'south', left: 'right', right: 'left' };

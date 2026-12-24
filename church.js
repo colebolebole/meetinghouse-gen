@@ -95,7 +95,7 @@ function layout(p, Q) {
 
   if (p.family === 'calvert') {
     const W = 2 * p.R + p.H + 4, m = p.ro + p.ch, a = p.R + 1, d = a + p.H + 1, big = p.ch > 10, s = m + 2;
-    const near = [{ ...cls, fill: big }, ...(big ? [{ ...cls }] : []), { name: 'Resource center', kind: 'library', w: 3 }, { name: 'Foyer', kind: 'foyer', w: 6 }, { name: 'Relief Society room', kind: 'big', w: 7, flex: true }, { name: "Clerk's office", kind: 'clerk', w: 4 }, { name: "Bishop's office", kind: 'office', w: 6 }];
+    const near = [{ ...cls, fill: big }, ...(big ? [{ ...cls }] : []), { name: 'Mechanical room', kind: 'mech', w: 3 }, { name: 'Foyer', kind: 'foyer', w: 6 }, { name: 'Relief Society room', kind: 'big', w: 7, flex: true }, { name: "Clerk's office and resource center", kind: 'clerk', w: 4 }, { name: "Bishop's office", kind: 'office', w: 6 }];
     const far = [{ ...cls }, { name: 'Serving area', kind: 'serving', w: 5 }, { name: 'Restroom', kind: 'family', w: 3 }, { name: 'Restroom', kind: 'family', w: 3 }, ...(big ? [{ name: 'Restroom', kind: 'family', w: 3 }] : []), { name: 'Primary room', kind: 'big', w: 8, flex: true }];
     const T = near.reduce((t, i) => t + i.w + 1, -1), end = s + T - 1 + Q.int(0, 1), L = end + 2;
     add('Rostrum', 'rostrum', 1, p.ro, 1, W - 2); add('Chapel', 'chapel', p.ro + 1, m, 1, W - 2);
@@ -154,7 +154,7 @@ function layout(p, Q) {
     const [v0, v1] = side > 0 ? [d + 1, W - 2] : [1, a - 1], wall = side > 0 ? d : a;
     if (r.kind === 'foyer') { add(side > 0 ? 'Right foyer' : 'Left foyer', 'foyer', r.a, r.b, side > 0 ? d : v0, side > 0 ? v1 : a, { side }); entries.push({ side, u: r.a + (r.w >> 1) - 1, main: side > 0, ...(p.fore ? { half: 9, deep: 2, broad: true } : { half: 4, deep: 3 }) }); continue; }
     add(r.name, r.kind, r.a, r.b, v0, v1, { side });
-    door(Math.max(r.b < hall0 ? r.b : r.a + 1, hall0 <= r.b ? hall0 : 0), wall, 'u');
+    door(Math.max(r.b < hall0 ? r.b : r.a + 1, hall0 <= r.b ? hall0 : 0), wall, 'u', p.fore && r.kind === 'mech' ? { wide: true, closet: true } : undefined);
     if (r.b < hall0) doors.pop(), door(r.b + 1, v1 - 2, 'v');                // reached through its neighbor when the hall starts later
     if (r.kind === 'serving') door(r.a + 1, side > 0 ? W - 1 : 0, 'u', { out: true });
   }
@@ -196,7 +196,7 @@ function decide(opts) {
   o.lot = pick('lot', corner ? ['full'] : small ? ['one', 'one', 'sides'] : ['one', 'sides', 'sides', 'full']);
   const any = k => R.pick(Object.keys(DETAILS[k].opts)), wild = opts.look === 'mix' || (!LOOKS[opts.look] && mixed);
   for (const k of ['base', 'clad', 'siding', 'roofc', 'trim', 'door', 'land']) { const v = any(k), q = wild ? (k === 'land' || k === 'clad' ? LOOKS[blend][k] : v) : L[k]; o[k] = opts[k] && opts[k] !== 'any' ? opts[k] : q; }
-  o.carpet = pick('carpet', Object.keys(DETAILS.carpet.opts)); o.pew = pick('pew', ['oak', 'oak', 'birch', 'spruce', 'dark_oak']);
+  o.carpet = pick('carpet', corner ? ['gray'] : Object.keys(DETAILS.carpet.opts)); o.pew = pick('pew', corner ? ['oak'] : ['oak', 'oak', 'birch', 'spruce', 'dark_oak']);
   o.pave = pick('pave', corner ? ['asphalt'] : ['asphalt', 'asphalt', 'asphalt', 'concrete']); o.trees = pick('trees', corner ? ['oak'] : o.land === 'desert' ? ['none', 'oak'] : ['oak', 'birch', 'spruce', 'cherry']);
   o.cars = pick('cars', ['few', 'few', 'sunday', 'none']);
   o.pavilion = pick('pavilion', corner ? ['no'] : ['yes', 'no', 'no', 'no']) === 'yes'; o.shed = pick('shed', corner ? ['yes'] : ['yes', 'yes', 'no']) === 'yes';
@@ -264,10 +264,14 @@ function raise(o, furnish) {
     fill(u, 0, v, u, G - 1, v, 'stone');
     const r = room.get(key(u, v)), outer = near(u, v, (i, j) => !isIn(i, j));
     if (r) {
-      const top = roomTop(u, v), tile = /restroom|family|serving|font|sacrament/.test(r.kind) ? 'smooth_quartz' : /storage|mech/.test(r.kind) ? 'smooth_stone' : r.kind === 'gym' ? 'birch_planks' : r.kind === 'foyer' ? 'polished_andesite' : r.kind === 'class' || r.kind === 'big' || r.kind === 'hall' || r.kind === 'nursery' ? 'light_gray_wool' : P.carpet;
+      const top = roomTop(u, v), tile = /restroom|family|serving|font|sacrament/.test(r.kind) ? 'smooth_quartz' : /storage|mech/.test(r.kind) ? 'smooth_stone' : r.kind === 'gym' ? 'birch_planks' : corner && /hall|foyer/.test(r.kind) ? 'gray_wool' : r.kind === 'foyer' ? 'polished_andesite' : r.kind === 'class' || r.kind === 'big' || r.kind === 'hall' || r.kind === 'nursery' ? 'light_gray_wool' : P.carpet;
       put(u, G, v, tile); setTag(1); put(u, top, v, 'smooth_quartz'); setTag(0);
     } else if (outer) for (let y = G; y < roofY(u, v); y++) put(u, y, v, skin(u, y, v));
-    else { let top = F + 4; near(u, v, (i, j) => { top = Math.max(top, roomTop(i, j)); }); top = Math.min(top, roofY(u, v) - 1); for (let y = G; y <= top; y++) put(u, y, v, 'white_concrete'); }
+    else {
+      let top = F + 4; near(u, v, (i, j) => { top = Math.max(top, roomTop(i, j)); }); top = Math.min(top, roofY(u, v) - 1);
+      const dado = corner && near(u, v, (i, j) => /hall|foyer/.test(room.get(key(i, j))?.kind));                    // The Huber's halls are tan below, white above, with dark trim at the ceiling
+      for (let y = G; y <= top; y++) put(u, y, v, dado && y === F ? 'oak_planks' : dado && y === F + 3 ? 'dark_oak_planks' : 'white_concrete');
+    }
   }
   function setTag(t) { tag = t; }
   // the front steps forward around the middle, with tall blind windows like the published fronts
@@ -288,8 +292,8 @@ function raise(o, furnish) {
     if (e.broad) {                                     // a wide open gable on brick piers, over a tall white panel with glass in it
       for (let u = e.u - 4; u <= e.u + 5; u++) for (let k = 1; k <= e.deep; k++) { const v = outV(e.side, k); fill(u, 0, v, u, G - 1, v, 'stone'); put(u, G, v, 'smooth_stone'); if (k === e.deep && (u < e.u - 2 || u > e.u + 3)) for (let y = F; y < roofY(u, v); y++) put(u, y, v, base()); }
       for (let u = e.u - 2; u <= e.u + 3; u++) for (let y = F; y < roofY(u, wv) - 1; y++) put(u, y, wv, P.trim);
-      for (const u of [e.u - 1, e.u + 2]) for (let y = F + 1; y < F + 8; y++) if (y !== F + 3) put(u, y, wv, 'glass_pane');
-      for (const u of [e.u, e.u + 1]) for (let y = F + 2; y < F + 9; y++) if (y !== F + 3) put(u, y, wv, 'glass_pane');
+      for (const u of [e.u - 2, e.u - 1, e.u + 2, e.u + 3]) for (let y = F + 1; y < F + 3; y++) put(u, y, wv, 'glass_pane');
+      for (const u of [e.u, e.u + 1]) put(u, F + 2, wv, 'glass_pane');
       A.doors.push({ u: e.u, v: wv, along: 'u', wide: true, out: true, entry: e }); const lv = outV(e.side, 1); put(e.u, roofY(e.u, lv) - 1, lv, 'lantern', { hanging: 'true' });
       // screened yards for the air conditioners: small ones beside the street entry, a long one behind
       const yard = (p0, p1, deep) => { for (let u = p0; u <= p1; u++) for (let k = 1; k <= deep; k++) { const v = outV(e.side, k), rim = u === p0 || u === p1 || k === deep; put(u, G, v, 'smooth_stone'); if (rim) fill(u, F, v, u, F + 1, v, P.trim); else if (k === 2 && (u - p0) % 3 === 2) put(u, F, v, 'iron_block'); } };
@@ -338,7 +342,7 @@ function raise(o, furnish) {
   for (const q of A.doors) {
     const list = q.wide ? [0, 1] : [0], dir = q.along === 'u' ? 'r' : 'b', [du, dv] = q.along === 'u' ? [1, 0] : [0, 1], [nu, nv] = STEP[dir];
     for (const i of list) {
-      const u = q.u + du * i, v = q.v + dv * i, w = q.out ? P.door : P.pew, hinge = (i === 1) !== (o.mirror !== along) ? 'right' : 'left';
+      const u = q.u + du * i, v = q.v + dv * i, w = q.out ? P.door : q.closet ? 'birch' : corner ? 'dark_oak' : P.pew, hinge = (i === 1) !== (o.mirror !== along) ? 'right' : 'left';
       for (const h of ['lower', 'upper']) put(u, h === 'lower' ? F : F + 1, v, w + '_door', { half: h, facing: dir, hinge, open: 'false' });
       for (const k of [-3, -2, -1, 1, 2, 3]) if (Math.abs(k) < 3 || q.entry) keep.add(key(u + nu * k, v + nv * k));
       put(u, G, v, 'smooth_stone');
@@ -391,9 +395,13 @@ function raise(o, furnish) {
   fill(ros.u0, F, ros.v0, ros.u1 - 1, F, ros.v1, P.wood); fill(ros.u0, G, ros.v0, ros.u1 - 1, G, ros.v1, 'stone');
   for (const v of [ros.v0, ros.v0 + 1, ros.v1 - 1, ros.v1]) stairs(ros.u1, F, v, 'f', P.pew);
   for (let v = ros.v0; v <= ros.v1; v++) for (let y = F + 1; y < F + 4; y++) if (calvert && get(0, y, v)?.n !== 'glass_pane') put(0, y, v, 'white_concrete');
-  if (!calvert) for (let v = ros.v0; v <= ros.v1; v++) for (let y = F + 1; y <= F + 4; y++) if (!inFrontWindow(v)) put(ros.u0, y, v, P.wood);        // paneling behind the choir
+  if (corner) {                                        // The Huber: a white wall with a tall lit recess, an oak front to the stand, and a lit glass panel overhead
+    const m = Math.floor(cv); for (let v = m - 4; v <= m + 4; v++) if (v !== m) for (let y = F + 1; y < roomTop(ros.u0, v); y++) put(ros.u0, y, v, 'smooth_quartz');
+    for (let y = F + 5; y <= F + 9; y++) put(ros.u0 - 1, y, m, 'sea_lantern'); for (let y = F + 10; y < roomTop(ros.u0, m); y++) put(ros.u0, y, m, 'smooth_quartz');
+    setTag(1); for (let u = chap.u0; u <= chap.u1 - 3; u++) for (let v = m - 2; v <= m + 2; v++) { const rim = Math.abs(v - m) === 2 || u === chap.u0 || u === chap.u1 - 3 || (u - chap.u0) % 4 === 0; put(u, roomTop(u, v), v, rim ? 'oak_planks' : 'sea_lantern'); } setTag(0);
+  } else if (!calvert) for (let v = ros.v0; v <= ros.v1; v++) for (let y = F + 1; y <= F + 4; y++) if (!inFrontWindow(v)) put(ros.u0, y, v, P.wood);        // paneling behind the choir
   function inFrontWindow(v) { return !corner && get(0, F + 3, v)?.n === 'glass_pane'; }
-  const pipes = v => Math.abs(v - cv) <= 3; if (!calvert) for (let v = ros.v0; v <= ros.v1; v++) if (pipes(v)) for (let y = F + 1; y <= F + 8 - Math.abs(v - cv); y++) put(ros.u0, y, v, y > F + 3 && (v - Math.floor(cv)) % 2 === 0 ? 'iron_block' : P.wood);
+  const pipes = v => Math.abs(v - cv) <= 3; if (!calvert && !corner) for (let v = ros.v0; v <= ros.v1; v++) if (pipes(v)) for (let y = F + 1; y <= F + 8 - Math.abs(v - cv); y++) put(ros.u0, y, v, y > F + 3 && (v - Math.floor(cv)) % 2 === 0 ? 'iron_block' : P.wood);
   if (gym) {                                          // the folding wall between chapel and cultural center, with a pair of doors in it
     const shut = o.setup !== 'seats', u = A.P;
     for (let v = gym.v0; v <= gym.v1; v++) for (let y = F; y <= F + 8; y++) if (y < F + 5) {
@@ -413,6 +421,63 @@ function raise(o, furnish) {
     const u0 = r.u0 + (r.u1 - r.u0 > 5 ? 1 : 0), u1 = u0 + 3, v0 = r.v1 - r.v0 > 5 ? r.v0 + 1 : r.v0, v1 = Math.min(r.v1, v0 + 3);
     fill(u0, 1, v0, u1, G, v1, 'smooth_quartz'); fill(u0 + 1, G - 1, v0 + 1, u1 - 1, G, v1 - 1, 'water'); if (v1 - v0 < 3) fill(u0 + 1, G - 1, v0 + 1, u1, G, v1 - 1, 'water');
     r.pool = [u0, u1, v0, v1]; for (let v = v0; v <= v1; v++) put(u0, F, v, 'glass_pane');
+  }
+
+  // The Huber's foyers: angled corners at the hall, and a raised light well in the ceiling with an oak beam across it
+  if (corner) for (const r of by('foyer')) {
+    const mouth = r.side > 0 ? r.v0 : r.v1, s = r.side; for (const u of [r.u0, r.u1]) for (let y = F; y < F + 4; y++) put(u, y, mouth, y === F ? 'oak_planks' : y === F + 3 ? 'dark_oak_planks' : 'white_concrete');
+    const v0 = Math.min(mouth + s * 2, mouth + s * 6), v1 = v0 + 4, well = (u, v) => u > r.u0 && u < r.u1 && v >= v0 && v <= v1 && !((u === r.u0 + 1 || u === r.u1 - 1) && (v === v0 || v === v1)), mid = (v0 + v1) >> 1;
+    setTag(1);
+    for (let u = r.u0; u <= r.u1; u++) for (let v = v0 - 1; v <= v1 + 1; v++) {
+      if (well(u, v)) { put(u, F + 4, v, v === mid ? 'oak_planks' : 'air'); put(u, F + 5, v, 'air'); put(u, F + 6, v, 'air'); put(u, F + 7, v, u > r.u0 + 2 && u < r.u1 - 2 ? 'sea_lantern' : 'smooth_quartz'); }
+      else if (near(u, v, well)) { if (get(u, F + 4, v)?.n === 'smooth_quartz') put(u, F + 4, v, 'oak_planks'); for (let y = F + 5; y < F + 8; y++) if (!get(u, y, v)) put(u, y, v, 'white_concrete'); }
+    }
+    setTag(0);
+  }
+
+  // ---- heating and cooling: hollow white concrete ducts in the attic, one layer above the hall ceilings. The run starts over the
+  // furnace, follows the middle of the halls, and branches to an iron trapdoor vent in every room. Low rooms are fed through the
+  // ceiling; the chapel, cultural center and platform have open ceilings, so theirs are high in the side walls.
+  const DY = F + 5, ducts = [], vents = [], AIR = 'white_concrete';
+  {
+    const K = 200, U0 = 20, id = (u, v) => (u + U0) * K + v + U0, uOf = i => Math.floor(i / K) - U0, vOf = i => i % K - U0, can = new Map(), halls = by('hall');
+    const clear = (u, v) => isIn(u, v) && !get(u, DY, v) && !get(u, DY + 1, v) && roofY(u, v) > DY + 1 && isFull(get(u, DY - 1, v)?.n) && !near(u, v, (i, j) => !isIn(i, j) || roofY(i, j) <= DY);
+    const middle = (u, v) => halls.some(h => { const wide = h.v1 - h.v0 > h.u1 - h.u0; return wide ? u === (h.u0 + h.u1) >> 1 && v >= h.v0 && v <= h.v1 : v === (h.v0 + h.v1) >> 1 && (h.name !== 'Rear entry' || u >= h.u0); });
+    for (const [u0, u1, v0, v1] of A.foot) for (let u = u0; u <= u1; u++) for (let v = v0; v <= v1; v++) if (clear(u, v)) can.set(id(u, v), middle(u, v) ? 1 : 3);
+    const mech = by('mech').sort((p, q) => (q.name === 'Mechanical room') - (p.name === 'Mechanical room'));
+    let heat = null; for (const r of mech) { const spots = []; for (let u = r.u0; u <= r.u1; u++) for (let v = r.v0; v <= r.v1; v++) if (can.has(id(u, v)) && !keep.has(key(u, v))) spots.push([[...A.doors].reduce((m, q) => Math.min(m, Math.abs(q.u - u) + Math.abs(q.v - v)), 99) + (u === r.u0 || u === r.u1 ? 3 : 0), u, v]); spots.sort((p, q) => q[0] - p[0] || p[1] - q[1] || p[2] - q[2]); if (spots[0] && !heat) heat = spots[0].slice(1); }
+    if (heat) {
+      // cheapest way from the furnace to everywhere at once, so every branch joins the same main run
+      const cost = new Map([[id(...heat), 0]]), from = new Map(), rows = [[id(...heat)]];
+      for (let c = 0; c < rows.length; c++) for (const i of rows[c] || []) { if (cost.get(i) !== c) continue; for (const d of [K, -K, 1, -1]) { const j = i + d, w = can.get(j); if (w === undefined) continue; const t = c + w; if (t < (cost.get(j) ?? 1e9)) { cost.set(j, t); from.set(j, i); (rows[t] ||= []).push(j); } } }
+      const air = new Set(), run = i => { for (; i !== undefined && !air.has(i); i = from.get(i)) air.add(i); };
+      const tell = (r, u, y, v) => vents.push([r, u, y, v]), lampSpots = r => { const l = new Set(); for (let u = r.u0 + Math.min(2, (r.u1 - r.u0) >> 1); u <= r.u1; u += 5) for (let v = r.v0 + Math.min(3, (r.v1 - r.v0) >> 1); v <= r.v1; v += 6) l.add(id(u, v)); return l; };
+      setTag(5);
+      for (const r of A.rooms) {
+        if (/storage|mech/.test(r.kind)) continue; const nu = r.u1 - r.u0 + 1, nv = r.v1 - r.v0 + 1;
+        if (/chapel|gym|stage/.test(r.kind)) {
+          const n = r.kind === 'stage' ? 1 : nu > 15 ? 3 : 2, sides = calvert ? [] : [[b, b - 1, k => k, 'l'], [c, c + 1, k => k, 'r']];
+          if (calvert) { const u = r.u1 + 1, v = Math.floor(cv); if (cost.has(id(u + 1, v)) && isFull(get(u, DY, v)?.n)) { run(id(u + 1, v)); put(u, DY, v, 'iron_trapdoor', { facing: 'b', half: 'bottom', open: 'true' }); tell(r, u, DY, v); } }
+          for (const [wall, attic, , away] of sides) for (let i = 0; i < n; i++) {
+            const aim = r.u0 + nu * (i + .5) / n; let best = null;
+            for (let u = r.u0 + 1; u < r.u1; u++) { const inner = wall === b ? wall + 1 : wall - 1; if (!cost.has(id(u, attic)) || !isFull(get(u, DY, wall)?.n) || get(u, DY, inner) || room.get(key(u, inner)) !== r) continue; const s = Math.abs(u - aim); if (s < nu / n / 2 + 1 && (!best || s < best[0])) best = [s, u]; }
+            if (best) { run(id(best[1], attic)); put(best[1], DY, wall, 'iron_trapdoor', { facing: away, half: 'bottom', open: 'true' }); tell(r, best[1], DY, wall); }
+          }
+          continue;
+        }
+        if (r.kind === 'rostrum') continue;                // open to the chapel
+        const long = Math.max(nu, nv), n = r.kind === 'hall' ? Math.max(1, Math.round(long / 16)) : nu * nv > 95 ? 2 : 1, lamps = lampSpots(r);
+        for (let i = 0; i < n; i++) {
+          const f = (i + .5) / n, au = nu >= nv ? r.u0 + nu * f - .5 : (r.u0 + r.u1) / 2, av = nu >= nv ? (r.v0 + r.v1) / 2 : r.v0 + nv * f - .5; let best = null;
+          for (let u = r.u0; u <= r.u1; u++) for (let v = r.v0; v <= r.v1; v++) { if (!cost.has(id(u, v)) || lamps.has(id(u, v)) || !isFull(get(u, DY - 1, v)?.n)) continue; const s = Math.hypot(u - au, v - av); if (!best || s < best[0]) best = [s, u, v]; }
+          if (best) { const [, u, v] = best; run(id(u, v)); put(u, DY - 1, v, 'iron_trapdoor', { facing: 'f', half: 'bottom', open: 'false' }); tell(r, u, DY - 1, v); }
+        }
+      }
+      // sides and lid round the empty channel
+      for (const i of air) { const u = uOf(i), v = vOf(i); ducts.push([u, v]); for (let a = -1; a <= 1; a++) for (let q = -1; q <= 1; q++) { if (!air.has(id(u + a, v + q)) && !get(u + a, DY, v + q)) put(u + a, DY, v + q, AIR); if (!get(u + a, DY + 1, v + q)) put(u + a, DY + 1, v + q, AIR); } }
+      put(heat[0], F, heat[1], 'blast_furnace', { facing: 'f', lit: 'false' }); for (let y = F + 1; y < DY; y++) put(heat[0], y, heat[1], 'iron_block');
+      setTag(0);
+    }
   }
 
   // ---- furniture
@@ -439,6 +504,7 @@ function raise(o, furnish) {
         for (let i = 0; i < choir; i++) for (let v = r.v0 + 2; v <= r.v1 - 2; v++) if (Math.abs(v - cv) > .6 || i === 0) seat(first + i * 2, v, 'f');
         if (front - first > 5) for (const i of [-4, -3, -2, 2, 3, 4]) seat(front - 2, m + i, 'f');
         put(front, y, m, P.wood); add(front, m, 'lectern', { facing: 'f', has_book: 'false', powered: 'false' }, 1); add(front, m - 1, P.pew + '_slab', { type: 'top' }); add(front, m + 1, P.pew + '_slab', { type: 'top' });
+        if (corner) for (let v = r.v0 + 6; v <= r.v1 - 5; v++) add(front, v, P.wood);
         const sv = r.v0 + 1; for (let v = sv + 1; v < sv + 5; v++) { if (table(front, v, 'smooth_quartz')) add(front, v, 'white_carpet', undefined, 1); }
         const ov = r.v1 - 4; add(front, ov, 'dark_oak_planks'); add(front, ov + 1, 'dark_oak_planks'); add(front, ov, 'black_carpet', undefined, 1); add(front, ov + 1, 'black_carpet', undefined, 1);      // organ console
       } else if (K === 'chapel') {
@@ -447,7 +513,7 @@ function raise(o, furnish) {
           const i = v - r.v0, j = r.v1 - v; if (side ? (i === 0 || j === 0 || i === side + 1 || j === side + 1 || i === side + 2 || j === side + 2) && w > 18 || (w <= 18 && (i === side + 1 || j === side + 1)) : i === 0 || j === 0 || Math.abs(v - cv) < 1) continue;
           seat(u, v, 'b');
         }
-        for (let u = r.u0 + 2; u <= r.u1; u += 5) for (const v of calvert ? [cv] : [r.v0 + 4, Math.floor(cv), r.v1 - 4]) lampAt(u, v, roomTop(u, v) - 1);
+        for (let u = r.u0 + 2; u <= r.u1; u += 5) for (const v of calvert ? [cv] : corner ? [r.v0 + 3, r.v1 - 3] : [r.v0 + 4, Math.floor(cv), r.v1 - 4]) lampAt(u, v, roomTop(u, v) - 1);
       } else if (K === 'gym') {
         const m = Math.floor(cv), u0 = r.u0 + 1, u1 = r.u1 - 1, v0 = r.v0 + 1, v1 = r.v1 - 1, mid = (u0 + u1) >> 1, line = (u, v, n = 'white_concrete') => put(u, G, v, n);
         for (let u = u0; u <= u1; u++) { line(u, v0); line(u, v1); } for (let v = v0; v <= v1; v++) { line(u0, v); line(u1, v); line(mid, v); }
@@ -507,22 +573,32 @@ function raise(o, furnish) {
         for (let q = 2; q < X.d; q++) { const [u, v] = X.at(X.w - 1, q); add(u, v, q % 2 ? 'barrel' : 'bookshelf', q % 2 ? { facing: 'up' } : undefined); }
         const [u, v] = X.at(1, 2); add(u, v, 'smooth_quartz') && add(u, v, 'gray_stained_glass', undefined, 1);
       } else if (K === 'storage' || K === 'mech') {
-        const X = frame(calm()); for (let a = 0; a < X.w; a++) { const [u, v] = X.at(a, 0); K === 'mech' ? add(u, v, a % 2 ? 'iron_block' : 'blast_furnace', a % 2 ? undefined : { facing: X.back, lit: 'false' }) && add(u, v, 'iron_block', undefined, 1) : add(u, v, 'barrel', { facing: 'up' }) && Z.chance(.6) && add(u, v, 'barrel', { facing: 'up' }, 1); }
+        const X = frame(calm()); for (let a = 0; a < X.w; a++) { const [u, v] = X.at(a, 0); K === 'mech' ? a % 2 === 0 && add(u, v, 'iron_block') && add(u, v, 'iron_block', undefined, 1) : add(u, v, 'barrel', { facing: 'up' }) && Z.chance(.6) && add(u, v, 'barrel', { facing: 'up' }, 1); }
       } else if (K === 'foyer') {
         const far = r.side > 0 ? r.v1 : r.v0, inn = r.side > 0 ? -1 : 1;
+        if (corner) {                                  // purple armchairs along the sides and a half-round rug at the doors
+          for (const [u, back] of [[r.u0, 'f'], [r.u1, 'b']]) { for (const k of [2, 4]) seat(u, far + inn * k, back, 'purpur'); add(u, far + inn, 'composter') && add(u, far + inn, 'potted_fern', undefined, 1); }
+          const mid = (r.u0 + r.u1) / 2; for (let u = r.u0 + 1; u < r.u1; u++) for (let k = 0; k < 4; k++) if (Math.hypot(u - mid, k) < 3 && !get(u, y, far + inn * k)) put(u, y, far + inn * k, 'red_carpet');
+          continue;
+        }
         for (const [u, back] of [[r.u0, 'f'], [r.u1, 'b']]) { for (let k = 2; k < 5; k++) seat(u, far + inn * k, back, 'spruce'); add(u, far + inn, 'composter') && add(u, far + inn, 'potted_fern', undefined, 1); }
         for (let u = r.u0 + 2; u <= r.u1 - 2; u++) for (let k = 1; k < 5; k++) if (inR(u, far + inn * k) && !get(u, y, far + inn * k)) put(u, y, far + inn * k, P.carpet.replace('wool', 'carpet'));
       } else if (K === 'hall') {
         const across = r.v1 - r.v0 > r.u1 - r.u0; let last = -9;
+        if (corner) {                                  // flat light panels in the ceiling, pictures and a notice board on the chapel side
+          const [q0, q1] = across ? [r.v0, r.v1] : [r.u0, r.u1], [w0, w1] = across ? [r.u0, r.u1] : [r.v0, r.v1];
+          for (let q = q0 + 1; q <= q1; q += 5) for (let w = w0; w <= w1; w++) { const [u, v] = across ? [w, q] : [q, w]; if (get(u, F + 4, v)?.n === 'smooth_quartz') put(u, F + 4, v, 'sea_lantern'); }
+          if (!across) { const v = r.v0 < cv ? r.v1 : r.v0, face2 = r.v0 < cv ? 'l' : 'r'; let n = 0; for (let u = q0 + 3; u < q1 - 1; u += 7) for (const uu of [u, u + 1, u + 2]) if (!keep.has(key(uu, v)) && !get(uu, F, v) && !get(uu, F + 1, v)) { put(uu, F + 1, v, (n++ === 1 ? 'light_blue' : 'brown') + '_wall_banner', { facing: face2 }); break; } }
+        }
         for (let q = (across ? r.v0 : r.u0) + 4; q < (across ? r.v1 : r.u1) - 3; q++) {       // a bench or fountain now and then
           const s = across ? r.u0 : r.v0 < cv ? r.v1 : r.v0, [u, v] = across ? [s, q] : [q, s], back = across ? 'f' : s === r.v1 ? 'r' : 'l', [i, j] = STEP[back];
-          if (r.name === 'Rear entry' || q - last < 9 || !isFull(get(u + i, F, v + j)?.n) || keep.has(key(u, v))) continue;
+          if (r.name === 'Rear entry' || q - last < 9 || !isFull(get(u + i, F, v + j)?.n) || keep.has(key(u, v)) || get(u, F + 1, v)) continue;
           if (Z.chance(.5)) { seat(u, v, back, 'spruce'); } else add(u, v, 'water_cauldron', { level: '3' }); last = q;
         }
       }
       function C2() { return r.v1 - r.v0 + 1; }
       function piano(u, v) { if (add(u, v, 'dark_oak_planks')) add(u, v, 'black_carpet', undefined, 1); if (add(u, v - 1, 'dark_oak_planks')) add(u, v - 1, 'black_carpet', undefined, 1); }
-      if (!/rostrum|chapel|gym|stage/.test(K)) for (let u = r.u0 + Math.min(2, (r.u1 - r.u0) >> 1); u <= r.u1; u += 5) for (let v = r.v0 + Math.min(3, (r.v1 - r.v0) >> 1); v <= r.v1; v += 6) if (!get(u, F + 3, v)) lampAt(u, v, F + 3);
+      if (!/rostrum|chapel|gym|stage/.test(K) && !(corner && K === 'hall')) for (let u = r.u0 + Math.min(2, (r.u1 - r.u0) >> 1); u <= r.u1; u += 5) for (let v = r.v0 + Math.min(3, (r.v1 - r.v0) >> 1); v <= r.v1; v += 6) if (!get(u, F + 3, v) && isFull(get(u, F + 4, v)?.n)) lampAt(u, v, F + 3);
     }
   }
 
@@ -547,7 +623,10 @@ function raise(o, furnish) {
       for (let x = bx1 + 2; x < x1; x++) for (let z = drive; z < drive + 6; z++) putW(MX(x), G, z, P.drive);
     }
     // the round planter on the side lawn
-    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const q = Math.round(Math.hypot(i, j)), x = bx1 + 6, z = bz0 + 21; if (q > 3 || x + i >= x1 - 2) continue; putW(MX(x + i), G, z + j, q === 3 ? 'smooth_stone' : 'dirt'); putW(MX(x + i), G + 1, z + j, q === 3 ? 'smooth_stone_slab' : q < 2 ? 'spruce_leaves' : 'poppy', q === 3 ? { type: 'bottom' } : q < 2 ? { persistent: 'true' } : undefined); }
+    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const q = Math.round(Math.hypot(i, j)), x = bx1 + 6, z = bz0 + 21; if (q > 3 || x + i >= x1 - 2) continue; putW(MX(x + i), G, z + j, q === 3 ? 'smooth_stone' : 'dirt'); putW(MX(x + i), G + 1, z + j, q === 3 ? 'smooth_stone_slab' : 'spruce_leaves', q === 3 ? { type: 'bottom' } : { persistent: 'true' }); }
+    { const x = bx1 + 6, z = bz0 + 21; for (let y = 1; y < 13; y++) putW(MX(x), G + y, z, 'iron_bars'); for (let i = 1; i < 5; i++) for (let y = 10; y < 13; y++) putW(MX(x + i), G + y, z, i < 3 && y > 10 ? 'blue_wool' : y === 11 ? 'white_wool' : 'red_wool'); }
+    // the front walk runs straight out to the street
+    { const e = A.entries.find(q => q.side > 0); for (let u = e.u - 1; u <= e.u + 2; u++) for (let v = W + e.deep; ; v++) { const [x, z] = spot(u, v); if (z >= street - 1) break; putW(x, G, z, 'smooth_stone'); } }
   } else if (along) {
     if (o.lot !== 'none') {
       const z0 = bz1 + 7, two = o.lot !== 'one'; lot(bx0 - 2, bx1 + 2, z0, z0 + 6, 'n'); pave(bx0 - 7, bx1 + 7, z0 + 7, z0 + 12, P.drive); if (two) lot(bx0 - 2, bx1 + 2, z0 + 13, z0 + 19, 's');
@@ -610,7 +689,7 @@ function raise(o, furnish) {
   const boxes = A.rooms.map(rect), stand = r => {            // somewhere to stand: a clear cell nearest a door, or the middle
     const y = /rostrum|stage/.test(r.kind) ? F + 1 : F, mu = (r.u0 + r.u1) / 2, mv = (r.v0 + r.v1) / 2, all = [];
     for (let u = r.u0; u <= r.u1; u++) for (let v = r.v0; v <= r.v1; v++) { const t = get(u, y, v), under = get(u, y - 1, v), k = keep.has(key(u, v)); if ((!t || WALKABLE.test(t.n)) && !get(u, y + 1, v) && under && under.n !== 'water' && !/_slab|_stairs/.test(under.n)) all.push([(k ? 0 : 50) + Math.hypot(u - mu, v - mv), u, v]); }
-    all.sort((p, q) => p[0] - q[0] || p[1] - q[1] || p[2] - q[2]); const [, u, v] = all[0] || [0, Math.round(mu), Math.round(mv)]; const [x, z] = spot(u, v), [cx, cz] = spot(mu, mv); return { name: r.title, x, y, z, cx, cz };
+    all.sort((p, q) => p[0] - q[0] || p[1] - q[1] || p[2] - q[2]); const [, u, v] = all[0] || [0, Math.round(mu), Math.round(mv)]; const [x, z] = spot(u, v), [cx, cz] = spot(mu, mv); return { name: r.title, x, y, z, cx, cz, wide: (r.v1 - r.v0 > r.u1 - r.u0) !== along };
   };
   const rooms = A.rooms.map(stand), [dx, dz] = spot(...start), area = A.foot, floor = foot.size;
   const xs = [bx0 - 1, bx1 + 1].map(MX).sort((p, q) => p - q), box2 = [xs[0] - (along ? 0 : 3), xs[1] + (along ? 0 : 3), bz0 - (corner ? 5 : 1), bz1 + 5];
@@ -620,6 +699,8 @@ function raise(o, furnish) {
   H.area = { total: floor, groups: Object.entries(GROUPS).map(([k, g]) => [g.label, sum(k)]) };
   const has = k => A.rooms.some(r => r.kind === k), num = k => A.rooms.filter(r => r.kind === k).length;
   H.program = { rostrum: count.rostrum, chapel: count.chapel, gym: count.gym, stage: count.stage, teaching: num('class') + num('big') + num('nursery') + num('gym') + num('stage'), offices: A.rooms.filter(r => r.name === "Bishop's office").length, clerks: A.rooms.filter(r => r.name === "Clerk's office").length, stake: has('council'), font: has('font'), stalls: stalls.length, real: o.plan.real, est: !!o.plan.est };
+  const flat = (u, y, v) => { const [x, z] = spot(u, v); return [x, y, z]; };
+  H.vents = vents.map(([r, u, y, v]) => [r.title, ...flat(u, y, v)]); H.ducts = ducts.map(([u, v]) => flat(u, DY, v)); H.DY = DY;
   H.facts = { name: o.plan.label, style: corner ? o.plan.label : o.plan.label + ' style', w: W + 2 * wing, d: L };
   return H;
 }
@@ -643,7 +724,8 @@ function makeChurch(opts) {
     const turn = !H.along, A = turn ? quarter(H) : H, B = bare === H ? A : turn ? quarter(bare) : bare, t = r => turn ? turnRect(H, r) : r;
     const house = t(H.walls), rooms = H.boxes.map(t), m = 4;
     const view = { x0: house.x0 - (turn ? 5 : 1), x1: house.x1 + 1, z0: house.z0 - (turn || o.plan.fore ? m : 1), z1: house.z1 + m };
-    return { H: A, plain: B, plan: { name: 'Floor plan', rooms, house, view, zones: [{ ...view, y: F }, ...rooms.filter(r => r.y > F)], front: turn ? 'left' : 'below' } };
+    const turnAt = ([x, y, z]) => turn ? [H.sz - 1 - z, y, x] : [x, y, z];
+    return { H: A, plain: B, ducts: H.ducts.map(turnAt), vents: H.vents.map(q => turnAt(q.slice(1))), plan: { name: 'Floor plan', rooms, house, view, zones: [{ ...view, y: F }, ...rooms.filter(r => r.y > F)], front: turn ? 'left' : 'below' } };
   };
   H.reach = reachable(H);
   return H;

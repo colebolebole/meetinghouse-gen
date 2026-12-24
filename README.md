@@ -17,8 +17,9 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 - **Ten sets of materials:** red, brown, tan and white brick, gray and dark stone, siding over stone, and desert stucco, or choose every part yourself
 - **Cultural center:** set up for basketball, conference seating, or a banquet
 - **Site:** parking, cars, walks, planting, trees, a sign, a storage shed, and a pavilion
-- **3D preview:** floor plan view, a movable cutaway, a layer slider, and a first-person walkthrough
-- **Plans:** six printable sheets with a color-coded floor plan, elevations, a section, a site plan, and a block list, saved as a PDF or PNGs
+- **Working ducts:** hollow white concrete ducts run through the attic from a furnace in the mechanical room to iron trapdoor vents in every main room
+- **3D preview:** floor plan and duct views, a movable cutaway, a layer slider, and a first-person walkthrough
+- **Plans:** seven printable sheets with a color-coded floor plan, a duct plan, elevations, a section, a site plan, and a block list, saved as a PDF or PNGs
 - **Share links:** one link holds the seed and every setting
 - **Export:** `.schem` for WorldEdit and `.litematic` for Litematica
 
@@ -40,13 +41,27 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 
 ![A long brick meetinghouse with a hipped roof, small end gables and a white steeple on the ridge](docs/huber.jpg)
 
-This one follows the meetinghouse at 307 Huber Village Blvd in Westerville, Ohio, instead of a standard plan. The footprint, roof, steeple, entries, parking and corner lot follow public photos and aerial imagery, and it is sized to the 13,193 sq ft in public records. No floor plan of it is public, so **the rooms are a guess**: a typical layout arranged to fit the real entries and size.
+This one follows the meetinghouse at 307 Huber Village Blvd in Westerville, Ohio, instead of a standard plan. The footprint, roof, steeple, entries, parking and corner lot follow public photos and aerial imagery, and it is sized to the 13,193 sq ft in public records. Photos of the inside come from visitors on Google Maps and from the author, so these follow the real building too:
+
+- **Chapel:** a white wall with a tall lit recess behind the rostrum, a lit panel in the ceiling, oak pews, and vents high on the side walls
+- **Halls:** tan lower walls, white above, dark trim at the ceiling, gray carpet, dark doors, flat light panels, pictures, and a notice board
+- **Foyers:** open to the halls at angled corners, with a raised light well, an oak beam, purple armchairs, and a burgundy rug
+
+No floor plan of it is public, so **where the rooms are is a guess**: a typical layout arranged to fit the real entries and size.
 
 Its "Surprise me" settings stay close to the real building. Pick materials, a steeple, or parking yourself to change it.
 
 ![The floor plan sheet of a Vineyard 300 style stake center](docs/floor-plan.jpg)
 
 ![The inside of a chapel, facing the rostrum](docs/chapel.jpg)
+
+### Ducts and vents
+
+![The duct plan of a Vineyard 300 style stake center](docs/ducts.jpg)
+
+Every plan has a duct system you can walk up to and trace, as in split-gen. A furnace in the mechanical room feeds a hollow white concrete duct in the attic. The main run follows the halls and branches to each room, and every vent is an iron trapdoor that opens straight into the duct. Classrooms, offices and halls have theirs in the ceiling. The chapel, cultural center and platform have high ceilings, so theirs are grilles high on the side walls. Storage and mechanical rooms have none.
+
+Use the **Ducts** view to see the channels with their lids off, or the **Ducts and vents** sheet for a plan.
 
 The published drawings were used for reference only. These are loose Minecraft versions, not copies: lengths vary with the seed, rooms are simplified, and nothing here is suitable for construction.
 
@@ -104,7 +119,8 @@ Use `//undo` if it lands in the wrong place.
 1. The seed fills in every setting left on "Surprise me".
 2. The plan is laid out as rooms and doors, in its own coordinates running from the rostrum to the back.
 3. Walls, windows, entries, and one combined roof are worked out from those rooms.
-4. Rooms are furnished, keeping the space in front of every door clear, and the site is laid out around the building.
+4. Ducts are routed from the furnace to every room by the cheapest path, which keeps them over the halls.
+5. Rooms are furnished, keeping the space in front of every door clear, and the site is laid out around the building.
 
 | File | What it does |
 |---|---|
@@ -151,7 +167,7 @@ These buildings are places of worship. To visit one, find a congregation with th
 
 - [split-gen](https://github.com/colebolebole/split-genv2), the split-level house generator this is built from
 - [three.js](https://threejs.org) for 3D rendering, under the MIT License
-- Google Maps aerial imagery, used as a reference for The Huber's roof and lot
+- Google Maps aerial imagery and visitor photos, used as references for The Huber. None of those photos are included here
 
 ### Unofficial
 

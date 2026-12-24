@@ -22,7 +22,7 @@ const TEX = (() => {
     orange_terracotta: ['noise', '#a15426', 3], light_gray_terracotta: ['noise', '#876b62', 3], gray_terracotta: ['noise', '#3a2a24', 3], tuff: ['noise', '#6d6e67', 9], mossy_cobblestone: ['cobble', '#6f7a5f', '#535a48'],
     smooth_red_sandstone: ['noise', '#b5621f', 5], cut_red_sandstone: ['block', '#bd6722', '#9a5019'], cherry_leaves: ['leaf', '#e5adc6'], dark_oak_leaves: ['leaf', '#3f7328'], cherry_log: ['bark', '#54333f'], dark_oak_log: ['bark', '#3c2f1b'],
     cornflower: ['flower', '#4668d8'], allium: ['flower', '#b87ce0'], pink_tulip: ['flower', '#eeb5d8'], orange_tulip: ['flower', '#e5792a'],
-    podzol: ['noise', '#5e4224', 16], sand: ['noise', '#dbcfa3', 8], cactus: ['bark', '#5b8a34'], yellow_concrete: ['noise', '#f0af15', 2],
+    purpur: ['tile', '#6b4a78', '#57395f'], sea_lantern: ['tile', '#eaf6f2', '#cfe3df'], podzol: ['noise', '#5e4224', 16], sand: ['noise', '#dbcfa3', 8], cactus: ['bark', '#5b8a34'], yellow_concrete: ['noise', '#f0af15', 2],
     daylight_detector: ['tile', '#24304f', '#6f7c96'], poppy: ['flower', '#d8301f'], dandelion: ['flower', '#f5cf2a'], azure_bluet: ['flower', '#eef0e4'], oxeye_daisy: ['flower', '#ffffff'],
   };
   for (const w in wood) { t[w + '_planks'] = ['planks', wood[w]]; t[w + '_door'] = ['door', wood[w]]; }
@@ -73,7 +73,7 @@ function paintAtlas() {
   return t;
 }
 
-const MATERIAL = { brick: 'bricks', stone_brick: 'stone_bricks', mud_brick: 'mud_bricks', deepslate_tile: 'deepslate_tiles', polished_blackstone_brick: 'polished_blackstone_bricks', deepslate_brick: 'deepslate_bricks', mangrove: 'mangrove_planks', crimson: 'crimson_planks', warped: 'warped_planks', oak: 'oak_planks', spruce: 'spruce_planks', birch: 'birch_planks', dark_oak: 'dark_oak_planks', cherry: 'cherry_planks', bamboo: 'bamboo_planks' };
+const MATERIAL = { purpur: 'purpur', brick: 'bricks', stone_brick: 'stone_bricks', mud_brick: 'mud_bricks', deepslate_tile: 'deepslate_tiles', polished_blackstone_brick: 'polished_blackstone_bricks', deepslate_brick: 'deepslate_bricks', mangrove: 'mangrove_planks', crimson: 'crimson_planks', warped: 'warped_planks', oak: 'oak_planks', spruce: 'spruce_planks', birch: 'birch_planks', dark_oak: 'dark_oak_planks', cherry: 'cherry_planks', bamboo: 'bamboo_planks' };
 const rot = ([x0, y0, z0, x1, y1, z1], f) => f === 'north' ? [x0, y0, z0, x1, y1, z1] : f === 'south' ? [16 - x1, y0, 16 - z1, 16 - x0, y1, 16 - z0] : f === 'east' ? [16 - z1, y0, x0, 16 - z0, y1, x1] : [z0, y0, 16 - x1, z1, y1, 16 - x0];
 // block -> list of [texture, box]; boxes are in sixteenths and drawn as if facing north
 function shape(b) {
@@ -98,7 +98,7 @@ function shape(b) {
   if (n === 'water') return [['water', [0, 0, 0, 16, 16, 16]]];
   if (n === 'farmland') return [['farmland', [0, 0, 0, 16, 15, 16]]];
   if (n.endsWith('_trapdoor') && p.open === 'false') { const v = n === 'iron_trapdoor' ? 'vent' : m; return [[v, p.half === 'top' ? [0, 13, 0, 16, 16, 16] : [0, 0, 0, 16, 3, 16]]]; }
-  if (n.endsWith('_trapdoor')) return [[m, rot([0, 0, 13, 16, 16, 16], p.facing)]];
+  if (n.endsWith('_trapdoor')) return [[n === 'iron_trapdoor' ? 'vent' : m, rot([0, 0, 13, 16, 16, 16], p.facing)]];
   if (n.endsWith('_door')) return [[n, rot([0, 0, 13, 16, 16, 16], p.facing)]];
   if (n.endsWith('_carpet')) return [['wool_' + n.slice(0, -7), [0, 0, 0, 16, 1, 16]]];
   if (n.endsWith('_bed')) { const w = 'wool_' + n.slice(0, -4), l = [['oak_planks', [0, 0, 0, 16, 4, 16]]]; return p.part === 'head' ? [...l, ['wool_white', rot([0, 4, 0, 16, 10, 8], p.facing)], [w, rot([0, 4, 8, 16, 9, 16], p.facing)]] : [...l, [w, [0, 4, 0, 16, 9, 16]]]; }
@@ -130,7 +130,7 @@ function meshHouse(H, hide, atlas) {
     if (edge && S(x + F.n[0], y + F.n[1], z + F.n[2])) return;
     if (tex === 'water' && edge && cells[at(x, y, z) + F.n[0] + F.n[2] * sx + F.n[1] * sx * sz]?.n === 'water') return;
     const name = typeof tex === 'function' ? tex(f) : tex, id = texId[name], o = [x, y, z];
-    const buf = bufs[name === 'glow' || name === 'ember' || name === 'glass' ? 'glow' : 'main'], k = buf.p.length / 3, ao = [];
+    const buf = bufs[name === 'glow' || name === 'sea_lantern' || name === 'ember' || name === 'glass' ? 'glow' : 'main'], k = buf.p.length / 3, ao = [];
     const U = F.u, V = F.v, ox = (id % COLS) * CELL + PAD, oy = Math.floor(id / COLS) * CELL + PAD;
     for (const [s, t] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
       const q = [0, 0, 0]; q[ax] = pos ? b[ax + 3] : b[ax]; q[U] = s ? b[U + 3] : b[U]; q[V] = t ? b[V + 3] : b[V];

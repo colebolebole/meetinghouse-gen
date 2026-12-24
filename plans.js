@@ -109,6 +109,12 @@ function planSheets(H, shoot, info) {
         g.stroke();
       }
     }
+    if (sheet.showDucts) {
+      const on = new Set(sheet.ducts.map(q => q[0] + ',' + q[2]));
+      for (const [x, , z] of sheet.ducts) { g.fillStyle = '#7fb0d2'; g.globalAlpha = .85; g.fillRect(px(x), pz(z), s + .6, s + .6); g.globalAlpha = 1; for (const [a, b, x0, z0, x1, z1] of [[1, 0, 1, 0, 1, 1], [-1, 0, 0, 0, 0, 1], [0, 1, 0, 1, 1, 1], [0, -1, 0, 0, 1, 0]]) if (!on.has((x + a) + ',' + (z + b))) line(g, px(x + x0), pz(z + z0), px(x + x1), pz(z + z1), 2, '#2f5f82'); }
+    }
+    for (const [x, , z] of sheet.vents) { g.fillStyle = PAPER; g.fillRect(px(x) + s * .12, pz(z) + s * .12, s * .76, s * .76); g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(px(x) + s * .12, pz(z) + s * .12, s * .76, s * .76); line(g, px(x) + s * .12, pz(z) + s * .12, px(x) + s * .88, pz(z) + s * .88, 2, RED); }
+    if (sheet.showDucts) return;
     // room names and areas, wrapped to fit, the way the published plans label them
     for (const q of plan.rooms) {
       const nx = q.x1 - q.x0 + 1, nz = q.z1 - q.z0 + 1, w = nx * s - 8, h = nz * s - 6, cx = px((q.x0 + q.x1 + 1) / 2), cz = pz((q.z0 + q.z1 + 1) / 2), words = [...q.name.split(' '), `${sqft(nx * nz).toLocaleString('en-US')} sf`];
@@ -146,6 +152,12 @@ function planSheets(H, shoot, info) {
   }]];
   const sheet = H.sheet();
   list.push(['Floor plan', g => { floor(g, sheet, 150, 190, SHEET.w - 220, SHEET.h - 420); key(g, 70, SHEET.h - 146); }]);
+  list.push(['Ducts and vents', g => {
+    floor(g, { ...sheet, showDucts: true }, 150, 170, SHEET.w - 220, SHEET.h - 400);
+    const y = SHEET.h - 146; g.fillStyle = '#7fb0d2'; g.fillRect(70, y, 30, 30); g.strokeStyle = '#2f5f82'; g.lineWidth = 2; g.strokeRect(70, y, 30, 30); text(g, 'Hollow duct in the attic', 112, y + 23, 23);
+    g.strokeStyle = RED; g.strokeRect(384, y + 4, 22, 22); line(g, 384, y + 4, 406, y + 26, 2, RED); text(g, 'Iron trapdoor vent', 418, y + 23, 23);
+    text(g, `${sheet.vents.length} vents and ${sheet.ducts.length} blocks of duct, fed by the furnace in the mechanical room`, SHEET.w - 70, y + 23, 23, { a: 'right', c: SOFT });
+  }]);
   list.push(['Elevations', g => {
     [['Street front', 0], ['Rear', Math.PI], ['Left side', -Math.PI / 2], ['Right side', Math.PI / 2]].forEach(([n, a], i) => {
       const x = 70 + (i % 2) * 940, y = 150 + (i >> 1) * 580; put(g, shoot(1380, 760, { view: 'out', a, b: 0 }), x, y, 920, 507); text(g, n, x + 460, y + 545, 28, { a: 'center', w: 500 });

@@ -79,7 +79,7 @@ details p,details ol{margin:0 0 10px;font-size:15px}details ol{padding-left:20px
 <details><summary>How to load it in your world</summary>
 <p>The zip holds a WorldEdit file (.schem) and a Litematica file (.litematic). Use a world on 1.20 or newer.</p>
 <p><b>WorldEdit</b></p><ol><li>Put the .schem in <code>config/worldedit/schematics</code>, or <code>plugins/WorldEdit/schematics</code> on a server.</li><li>Stand on flat ground at the street, centered on where the lot should go, facing north.</li><li>Run <code>//schem load meetinghouse</code> and then <code>//paste</code>. Undo with <code>//undo</code>.</li></ol>
-<p>The paste clears the whole lot, including trees, and digs 4 blocks down. Lots are large, so check the size under the title first.</p>
+<p>The paste clears the whole lot, including trees, and digs 4 blocks down. Lots are large, so check the size under the title first. Hollow white concrete ducts run through the attic from the furnace in the mechanical room to an iron trapdoor vent in every main room.</p>
 <p><b>Litematica</b></p><ol><li>Put the .litematic in the <code>schematics</code> folder of your game directory and load it from the Litematica menu.</li><li>The lawn is layer 4 of the build, so sink the placement 3 blocks below your ground layer.</li></ol></details>
 <details><summary>Floor area</summary><label for="scale">Scale</label><select id="scale"></select><table id="area"></table><p>Buildings are laid out at two feet to a block, close to the size of the published plans. The building is measured to the outside of the walls, rooms to the inside.</p></details>
 <details><summary id="lt">Blocks needed</summary><ul id="list"></ul></details>
@@ -101,7 +101,7 @@ const OPTS = [
 ];
 $('opts').innerHTML = OPTS.map(([k, l, o]) => `<div${/^(type|look)$/.test(k) ? ' style="grid-column:1/-1"' : ''}><label for="${k}">${l}</label><select id="${k}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
 $('det').innerHTML = Object.entries(DETAILS).map(([k, d]) => `<div><label for="${k}">${d.label}</label><select id="${k}"><option value="any">Surprise me</option>${Object.entries(d.opts).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
-const VIEWS = [['out', 'Outside'], ['top', 'Floor plan'], ['cut', 'Cutaway'], ['layer', 'Layer by layer'], ['walk', 'Walk inside']];
+const VIEWS = [['out', 'Outside'], ['top', 'Floor plan'], ['duct', 'Ducts'], ['cut', 'Cutaway'], ['layer', 'Layer by layer'], ['walk', 'Walk inside']];
 $('views').innerHTML = VIEWS.map(([k, t]) => `<button data-v="${k}">${t}</button>`).join('');
 
 const words = ['maple', 'birch', 'orchard', 'willow', 'cedar', 'sunset', 'ridge', 'meadow', 'juniper', 'hillcrest', 'linden', 'park'];
@@ -152,15 +152,15 @@ function stage(h, v, reframe) {
   const side = v === 'cut' && h.cutX !== undefined;
   [orbit.a, orbit.b] = side ? [Math.PI / 2 - .2, .16] : ANGLE[v]; orbit.a *= s; orbit.zoom = 1;
   orbit.t.set(side ? h.cutX : (bx[0] + bx[1]) / 2, v === 'out' ? 11 : 6, v === 'cut' && !side ? h.cutZ - 4 : (bx[2] + bx[3]) / 2);
-  orbit.d = Math.max(bx[1] - bx[0] + 10, (bx[3] - bx[2] + 10) * (v === 'top' || v === 'layer' ? 1.2 : 1)) * (v === 'cut' ? 1.35 : bare ? 1.5 : 1.75); cam.far = 1200;
+  orbit.d = Math.max(bx[1] - bx[0] + 10, (bx[3] - bx[2] + 10) * (/top|duct|layer/.test(v) ? 1.2 : 1)) * (v === 'cut' ? 1.35 : bare ? 1.5 : 1.75); cam.far = 1200;
   sun.target.position.set(h.sx / 2, 0, h.sz / 2); sun.position.set(h.sx / 2 + s * 24 * far, 44 * far, h.sz / 2 + 34 * far);
   const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = 200 * far; c.updateProjectionMatrix();
 }
 // room names over the floor plans
 const spot = new THREE.Vector3();
 function label(w, h) {
-  const box = $('tags'), on = w && names && H && /^(top|layer)$/.test(view), put = [];
-  const want = !on ? [] : H.rooms.map(r => ({ name: r.name, x: r.cx, z: r.cz, y: r.y })).filter(r => view === 'top' || (r.y <= layer && layer < r.y + 5));
+  const box = $('tags'), on = w && names && H && /^(top|duct|layer)$/.test(view), put = [];
+  const want = !on ? [] : H.rooms.map(r => ({ name: r.name, x: r.cx, z: r.cz, y: r.y })).filter(r => view !== 'layer' || (r.y <= layer && layer < r.y + 5));
   box.replaceChildren();
   for (const r of want) {
     spot.set(r.x + .5, r.y + 1, r.z + .5).project(cam); if (Math.abs(spot.x) > 1 || Math.abs(spot.y) > 1) continue;
@@ -185,9 +185,10 @@ const HIDE = {
   layer: () => $('only').checked ? (x, y) => y !== layer - 1 : (x, y) => y > layer - 1,
   out: () => () => false,
   top: h => (x, y) => y > h.F + 2,
+  duct: h => (x, y, z, t) => t === 5 ? y > h.DY : y > h.F + 1,       // the lid comes off, so the channels show
   cut: h => { const c = cutAt ?? cutHome(h); return h.cutX === undefined ? (x, y, z) => z > c && z < h.box[3] + 1 : h.o.mirror ? x => x < c : x => x > c; },
 };
-const ANGLE = { walk: [.5, .3], layer: [.35, .8], out: [.55, .24], top: [.35, 1], cut: [.18, .22] };
+const ANGLE = { walk: [.5, .3], layer: [.35, .8], out: [.55, .24], top: [.35, 1], duct: [.35, 1], cut: [.18, .22] };
 function show(reframe) {
 
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === view);
@@ -241,7 +242,7 @@ $('only').onchange = () => show(false);
 // ---- walking around at eye height
 const me = { x: 0, y: 0, z: 0, eye: 0, yaw: 0, pitch: 0, on: false }, held = new Set();
 const cellAt = (x, y, z) => x < 0 || z < 0 || y < 0 || x >= H.sx || z >= H.sz || y >= H.sy ? null : H.cells[H.at(Math.floor(x), Math.floor(y), Math.floor(z))];
-const passes = b => !b || WALKABLE.test(b.n) && !/trapdoor/.test(b.n) || /lantern|banner|torch|trapdoor/.test(b.n) && b.p?.open !== 'false' && !/iron_trapdoor/.test(b.n);
+const passes = b => !b || b.n !== 'sea_lantern' && (WALKABLE.test(b.n) && !/trapdoor/.test(b.n) || /lantern|banner|torch|trapdoor/.test(b.n) && b.p?.open !== 'false' && !/iron_trapdoor/.test(b.n));
 function ground(x, z, y) {        // height to stand at, or null when something is in the way
   if (x < .3 || z < .3 || x > H.sx - .3 || z > H.sz - .3) return null;
   for (let c = Math.floor(y + 1.05); c >= 0; c--) {
@@ -259,7 +260,7 @@ function fillRooms() {
 }
 function enter(name) {
   const r = H.rooms.find(q => q.name === name);
-  if (r) { me.x = r.x + .5; me.z = r.z + .5; me.y = r.y; me.yaw = Math.hypot(r.cx - r.x, r.cz - r.z) > .8 ? Math.atan2(r.cx - r.x, r.cz - r.z) : 0; me.pitch = -.08; }
+  if (r) { me.x = r.x + .5; me.z = r.z + .5; me.y = r.y; me.yaw = Math.hypot(r.cx - r.x, r.cz - r.z) > .8 ? Math.atan2(r.cx - r.x, r.cz - r.z) : r.wide ? Math.PI / 2 : 0; if (/hallway/i.test(name)) me.yaw = r.wide ? Math.PI / 2 : 0; me.pitch = -.08; }
   else { me.x = H.foot[0] + .5; me.z = H.sz - 1.5; me.y = H.G + 1; me.yaw = Math.PI; me.pitch = .08; }
   me.eye = me.y; $('room').value = r ? name : 'Front yard';
 }
@@ -303,7 +304,7 @@ $('cams').onclick = async e => {
   if (typeof k === 'number') { spin = false; if (view === 'walk') { view = 'out'; show(true); } aim(k, c[2]); }
   else if (k === 'in' || k === 'out') { if (view !== 'walk') zoom(k === 'in' ? 1.25 : .8); }
   else if (k === 'spin') { spin = !spin; if (view === 'walk') { view = 'out'; show(true); } if (spin) go(); }
-  else if (k === 'names') { names = !names; if (names && !/^(top|layer)$/.test(view)) { view = 'top'; show(true); } draw(); }
+  else if (k === 'names') { names = !names; if (names && !/^(top|duct|layer)$/.test(view)) { view = 'top'; show(true); } draw(); }
   else if (k === 'yard') { yard = !yard; show(view !== 'walk'); }
   else if (k === 'full') { try { document.fullscreenElement ? await document.exitFullscreen() : await $('stage').requestFullscreen(); } catch { $('msg').textContent = 'Full screen is not available here.'; setTimeout(() => $('msg').textContent = '', 3000); } }
   else if (k === 'pic' && dl) {
