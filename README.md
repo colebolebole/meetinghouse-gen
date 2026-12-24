@@ -86,7 +86,7 @@ Click **Download for Minecraft Java** and unzip the file. Use a world on version
 ### WorldEdit
 
 1. Put `meetinghouse.schem` in `config/worldedit/schematics`, or `plugins/WorldEdit/schematics` on a server.
-2. Stand on flat ground, centered on the street side of the lot, facing north.
+2. Stand on flat ground, at the middle of the front edge of the lot, facing north.
 3. Run:
 
    ```
@@ -96,7 +96,7 @@ Click **Download for Minecraft Java** and unzip the file. Use a world on version
 
 Use `//undo` if it lands in the wrong place.
 
-> **Try it in a test world first.** Lots run up to about 130 by 160 blocks. Pasting clears the whole lot, including trees and buildings, and replaces the ground 4 blocks down.
+> **Try it in a test world first.** Lots run up to about 125 by 155 blocks. Pasting clears the whole lot, including trees and buildings, and replaces the ground 4 blocks down.
 
 ### Litematica
 

@@ -216,7 +216,7 @@ function raise(o, furnish) {
 
   // ---- the lot, in world cells
   const LOT = 21, tower = o.steeple === 'tower', rear = (corner ? { none: 9, one: 21, sides: 21, full: 48 }[o.lot] : 9 + (o.lot === 'full' ? 13 : 0)) + (o.pavilion ? 14 : 0);
-  const mw = corner ? { none: 9, one: 21, sides: 21, full: 28 }[o.lot] : along ? 9 : o.lot === 'none' ? 9 : LOT, me = corner ? 18 : along ? 9 : o.lot === 'sides' || o.lot === 'full' ? LOT : 9, mf = corner ? 22 : along ? (o.lot === 'none' ? 15 : o.lot === 'one' ? 27 : 34) : 17, mb = rear;
+  const mw = corner ? { none: 9, one: 21, sides: 21, full: 28 }[o.lot] : along ? 9 : o.lot === 'none' ? 9 : LOT, me = corner ? 13 : along ? 9 : o.lot === 'sides' || o.lot === 'full' ? LOT : 9, mf = corner ? 17 : along ? (o.lot === 'none' ? 10 : o.lot === 'one' ? 22 : 29) : 12, mb = rear;
   const wide = along ? L : W + 2 * wing, deep = along ? W : L, sx = mw + wide + me, sz = mb + deep + mf;
   const ridge = EAVE + ((Math.floor(cv) + 1) >> 1), tall = { short: .7, standard: 1, tall: 1.35 }[o.height], sy = ridge + (tower ? 36 : 24) + (o.height === 'tall' ? 7 : 0);
   const cells = new Array(sx * sy * sz).fill(null), roofTag = new Uint8Array(cells.length), at = (x, y, z) => (y * sz + z) * sx + x;
@@ -224,6 +224,9 @@ function raise(o, furnish) {
   const spot = (u, v) => along ? [MX(mw + L - 1 - u), mb + v] : [MX(mw + wing + v), mb + L - 1 - u];
   const DIR = along ? { f: 'east', b: 'west', r: 'south', l: 'north' } : { f: 'south', b: 'north', r: 'east', l: 'west' }, BACK = { f: 'b', b: 'f', l: 'r', r: 'l' }, STEP = { f: [-1, 0], b: [1, 0], l: [0, -1], r: [0, 1] };
   const face = q => { const w = DIR[q] || q; return o.mirror ? FLIP[w] : w; };
+  // Which side a door hangs on. In a pair the hinges go on the outside, so the handles meet in the middle.
+  const LEFT = { north: [-1, 0], south: [1, 0], east: [0, -1], west: [0, 1] };
+  const hang = (facing, u, v, mate) => { if (!mate) return 'left'; const [x, z] = spot(u, v), [a, b2] = spot(...mate), [i, j] = LEFT[face(facing)]; return a - x === i && b2 - z === j ? 'right' : 'left'; };
   let tag = 0;
   const inside = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < sx && y < sy && z < sz;
   const putW = (x, y, z, n, p) => { if (!inside(x, y, z)) return; const i = at(x, y, z); cells[i] = n === 'air' ? null : { n, p }; roofTag[i] = tag; };
@@ -342,7 +345,7 @@ function raise(o, furnish) {
   for (const q of A.doors) {
     const list = q.wide ? [0, 1] : [0], dir = q.along === 'u' ? 'r' : 'b', [du, dv] = q.along === 'u' ? [1, 0] : [0, 1], [nu, nv] = STEP[dir];
     for (const i of list) {
-      const u = q.u + du * i, v = q.v + dv * i, w = q.out ? P.door : q.closet ? 'birch' : corner ? 'dark_oak' : P.pew, hinge = (i === 1) !== (o.mirror !== along) ? 'right' : 'left';
+      const u = q.u + du * i, v = q.v + dv * i, w = q.out ? P.door : q.closet ? 'birch' : corner ? 'dark_oak' : P.pew, hinge = hang(dir, u, v, q.wide && [q.u + du * (1 - i), q.v + dv * (1 - i)]);
       for (const h of ['lower', 'upper']) put(u, h === 'lower' ? F : F + 1, v, w + '_door', { half: h, facing: dir, hinge, open: 'false' });
       for (const k of [-3, -2, -1, 1, 2, 3]) if (Math.abs(k) < 3 || q.entry) keep.add(key(u + nu * k, v + nv * k));
       put(u, G, v, 'smooth_stone');
@@ -408,7 +411,7 @@ function raise(o, furnish) {
       const stacked = v - gym.v0 < 2 || gym.v1 - v < 2; put(u, y, v, shut || stacked ? (v % 2 ? P.wood : 'stripped_birch_log') : 'air', (shut || stacked) && v % 2 === 0 ? { axis: 'y' } : undefined);
     }
     for (let v = gym.v0; v <= gym.v1; v++) put(u, G, v, 'smooth_stone');
-    if (shut) { for (const i of [0, 1]) for (const h of ['lower', 'upper']) put(u, h === 'lower' ? F : F + 1, Math.floor(cv) + i, P.pew + '_door', { half: h, facing: 'b', hinge: i ? 'right' : 'left', open: 'false' }); }
+    if (shut) { for (const i of [0, 1]) for (const h of ['lower', 'upper']) put(u, h === 'lower' ? F : F + 1, Math.floor(cv) + i, P.pew + '_door', { half: h, facing: 'b', hinge: hang('b', u, Math.floor(cv) + i, [u, Math.floor(cv) + 1 - i]), open: 'false' }); }
     for (const i of [0, 1]) for (const k of [-2, -1, 1, 2]) keep.add(key(u + k, Math.floor(cv) + i));
   }
   if (stage) {
@@ -588,11 +591,11 @@ function raise(o, furnish) {
         if (corner) {                                  // flat light panels in the ceiling, pictures and a notice board on the chapel side
           const [q0, q1] = across ? [r.v0, r.v1] : [r.u0, r.u1], [w0, w1] = across ? [r.u0, r.u1] : [r.v0, r.v1];
           for (let q = q0 + 1; q <= q1; q += 5) for (let w = w0; w <= w1; w++) { const [u, v] = across ? [w, q] : [q, w]; if (get(u, F + 4, v)?.n === 'smooth_quartz') put(u, F + 4, v, 'sea_lantern'); }
-          if (!across) { const v = r.v0 < cv ? r.v1 : r.v0, face2 = r.v0 < cv ? 'l' : 'r'; let n = 0; for (let u = q0 + 3; u < q1 - 1; u += 7) for (const uu of [u, u + 1, u + 2]) if (!keep.has(key(uu, v)) && !get(uu, F, v) && !get(uu, F + 1, v)) { put(uu, F + 1, v, (n++ === 1 ? 'light_blue' : 'brown') + '_wall_banner', { facing: face2 }); break; } }
+          if (!across) { const v = r.v0 < cv ? r.v1 : r.v0, face2 = r.v0 < cv ? 'l' : 'r'; let n = 0; for (let u = q0 + 3; u < q1 - 1; u += 7) for (const uu of [u, u + 1, u + 2]) if (!keep.has(key(uu, v)) && !get(uu, F + 1, v) && !get(uu, F + 2, v)) { put(uu, F + 2, v, (n++ === 1 ? 'light_blue' : 'brown') + '_wall_banner', { facing: face2 }); break; } }
         }
         for (let q = (across ? r.v0 : r.u0) + 4; q < (across ? r.v1 : r.u1) - 3; q++) {       // a bench or fountain now and then
           const s = across ? r.u0 : r.v0 < cv ? r.v1 : r.v0, [u, v] = across ? [s, q] : [q, s], back = across ? 'f' : s === r.v1 ? 'r' : 'l', [i, j] = STEP[back];
-          if (r.name === 'Rear entry' || q - last < 9 || !isFull(get(u + i, F, v + j)?.n) || keep.has(key(u, v)) || get(u, F + 1, v)) continue;
+          if (r.name === 'Rear entry' || q - last < 9 || !isFull(get(u + i, F, v + j)?.n) || keep.has(key(u, v)) || get(u, F + 2, v)) continue;
           if (Z.chance(.5)) { seat(u, v, back, 'spruce'); } else add(u, v, 'water_cauldron', { level: '3' }); last = q;
         }
       }
@@ -602,7 +605,7 @@ function raise(o, furnish) {
     }
   }
 
-  // ---- the site: a walk round the building, parking, street, planting
+  // ---- the site: a walk round the building, parking, a sidewalk along the front, planting
   const bx0 = mw, bx1 = mw + wide - 1, bz0 = mb, bz1 = mb + deep - 1, open = (x, z) => getW(MX(x), G, z)?.n === 'grass_block' && !getW(MX(x), G + 1, z);
   const pave = (x0, x1, z0, z1, n) => { for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if (inside(x, G, z) && open(x, z)) putW(MX(x), G, z, n); };
   const E = rngFrom(o.seed + '/site'), stalls = [];
@@ -610,9 +613,9 @@ function raise(o, furnish) {
     pave(x0, x1, z0, z1, P.drive); const up = side === 'n' || side === 's', [q0, q1] = up ? [x0, x1] : [z0, z1];
     for (let q = q0; q <= q1; q += 5) { for (let i = up ? z0 : x0; i <= (up ? z1 : x1); i++) { const [x, z] = up ? [q, i] : [i, q]; if (getW(MX(x), G, z)?.n === P.drive) putW(MX(x), G, z, 'white_concrete'); } if (q + 5 <= q1) stalls.push(up ? [q + 1, z0, up] : [x0, q + 1, up]); }
   };
-  const street = sz - 5; pave(0, sx - 1, street, sz - 1, 'gray_concrete'); for (let x = 0; x < sx; x++) if (x % 6 < 3) putW(MX(x), G, sz - 2, 'yellow_concrete'); pave(0, sx - 1, street - 2, street - 1, 'smooth_stone');
-  if (corner) {                                        // a second street at the rostrum end, lots behind and at the far side
-    const x1 = sx - 5; for (let x = x1; x < sx; x++) for (let z = 0; z < sz; z++) if (getW(MX(x), G, z)?.n !== 'yellow_concrete') putW(MX(x), G, z, x === sx - 2 && z % 6 < 3 && z < street - 1 ? 'yellow_concrete' : 'gray_concrete');
+  const street = sz; pave(0, sx - 1, street - 2, street - 1, 'smooth_stone');
+  if (corner) {                                        // a second sidewalk at the rostrum end, lots behind and at the far side
+    const x1 = sx;
     pave(x1 - 2, x1 - 1, 0, street - 1, 'smooth_stone');
     if (o.lot !== 'none') {
       const full = o.lot === 'full', drive = full ? bz0 - 39 : bz0 - 19;
@@ -625,7 +628,7 @@ function raise(o, furnish) {
     // the round planter on the side lawn
     for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const q = Math.round(Math.hypot(i, j)), x = bx1 + 6, z = bz0 + 21; if (q > 3 || x + i >= x1 - 2) continue; putW(MX(x + i), G, z + j, q === 3 ? 'smooth_stone' : 'dirt'); putW(MX(x + i), G + 1, z + j, q === 3 ? 'smooth_stone_slab' : 'spruce_leaves', q === 3 ? { type: 'bottom' } : { persistent: 'true' }); }
     { const x = bx1 + 6, z = bz0 + 21; for (let y = 1; y < 13; y++) putW(MX(x), G + y, z, 'iron_bars'); for (let i = 1; i < 5; i++) for (let y = 10; y < 13; y++) putW(MX(x + i), G + y, z, i < 3 && y > 10 ? 'blue_wool' : y === 11 ? 'white_wool' : 'red_wool'); }
-    // the front walk runs straight out to the street
+    // the front walk runs straight out to the sidewalk
     { const e = A.entries.find(q => q.side > 0); for (let u = e.u - 1; u <= e.u + 2; u++) for (let v = W + e.deep; ; v++) { const [x, z] = spot(u, v); if (z >= street - 1) break; putW(x, G, z, 'smooth_stone'); } }
   } else if (along) {
     if (o.lot !== 'none') {

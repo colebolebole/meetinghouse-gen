@@ -22,10 +22,10 @@ const TEX = (() => {
     orange_terracotta: ['noise', '#a15426', 3], light_gray_terracotta: ['noise', '#876b62', 3], gray_terracotta: ['noise', '#3a2a24', 3], tuff: ['noise', '#6d6e67', 9], mossy_cobblestone: ['cobble', '#6f7a5f', '#535a48'],
     smooth_red_sandstone: ['noise', '#b5621f', 5], cut_red_sandstone: ['block', '#bd6722', '#9a5019'], cherry_leaves: ['leaf', '#e5adc6'], dark_oak_leaves: ['leaf', '#3f7328'], cherry_log: ['bark', '#54333f'], dark_oak_log: ['bark', '#3c2f1b'],
     cornflower: ['flower', '#4668d8'], allium: ['flower', '#b87ce0'], pink_tulip: ['flower', '#eeb5d8'], orange_tulip: ['flower', '#e5792a'],
-    purpur: ['tile', '#6b4a78', '#57395f'], sea_lantern: ['tile', '#eaf6f2', '#cfe3df'], podzol: ['noise', '#5e4224', 16], sand: ['noise', '#dbcfa3', 8], cactus: ['bark', '#5b8a34'], yellow_concrete: ['noise', '#f0af15', 2],
+    purpur: ['tile', '#6b4a78', '#57395f'], sea_lantern: ['tile', '#eaf6f2', '#cfe3df'], podzol: ['noise', '#5e4224', 16], sand: ['noise', '#dbcfa3', 8], cactus: ['bark', '#5b8a34'], 
     daylight_detector: ['tile', '#24304f', '#6f7c96'], poppy: ['flower', '#d8301f'], dandelion: ['flower', '#f5cf2a'], azure_bluet: ['flower', '#eef0e4'], oxeye_daisy: ['flower', '#ffffff'],
   };
-  for (const w in wood) { t[w + '_planks'] = ['planks', wood[w]]; t[w + '_door'] = ['door', wood[w]]; }
+  for (const w in wood) { t[w + '_planks'] = ['planks', wood[w]]; t[w + '_door'] = ['door', wood[w]]; t[w + '_door_r'] = ['door', wood[w], 13]; t[w + '_door_l'] = ['door', wood[w], 3]; }     // _r and _l have the handle at that side of the picture
   Object.assign(t, { birch_log: ['bark', '#d5d3ca'], oak_log: ['bark', '#6b5232'], spruce_log: ['bark', '#3b2614'], stripped_birch_log: ['bark', '#c8b57a'], stripped_dark_oak_log: ['bark', '#604327'] });
   for (const [n, c] of Object.entries({ red: '#a62a22', gray: '#4a4f54', light_blue: '#3fafd6', orange: '#ee7a16', brown: '#744a2b', lime: '#74ba1c', blue: '#37409f', light_gray: '#92928b', yellow: '#f5c52b', green: '#58702a', cyan: '#168c94', white: '#eceeee', black: '#1b1c20' })) t['wool_' + n] = t[n + '_wool'] = ['noise', c, 8];
   return t;
@@ -57,7 +57,7 @@ function paintAtlas() {
       if (kind === 'glass') { const e = x === 0 || y === 0 || x === 15 || y === 15; d = e ? 40 : (x + y) % 11 < 2 ? 26 : 0; }
       if (kind === 'books') { if (y % 8 === 7 || y === 0) d -= 10; else { c = [[150, 50, 40], [60, 90, 60], [50, 70, 120], [150, 120, 60], [90, 60, 90]][(x + (y >> 3) * 2) >> 1 & 7] || [110, 70, 40]; if (x % 2) d -= 12; } }
       if (kind === 'front') { if (x > 3 && x < 12 && y > 5 && y < 13) c = B; else if (x === 0 || y === 0 || x === 15 || y === 15) d -= 26; }
-      if (kind === 'door') { const m = (x > 2 && x < 13) && ((y > 1 && y < 7) || (y > 8 && y < 14)); d = d * .6 + (m ? -18 : 6); if (x === 13 && y === 7) c = [220, 190, 90]; }
+      if (kind === 'door') { const m = (x > 2 && x < 13) && ((y > 1 && y < 7) || (y > 8 && y < 14)); d = d * .6 + (m ? -18 : 6); if (b && (x === b || x === b - 1) && (y === 1 || y === 2)) { c = [220, 190, 90]; d = 0; } }
       if (kind === 'grille') { const e = x < 2 || y < 2 || x > 13 || y > 13; if (!e && y % 3 === 0) c = B; else d *= .5; }
       if (kind === 'crop') { if ((x % 4 === 1 || x % 4 === 2) && y > bump[x >> 2] / 4 + 2) d = y < 7 ? 14 : -22; else alpha = 0; }
       if (kind === 'flower') { const r = Math.hypot(x - 7.5, y - 6); if (r < 3.2) c = r < 1.2 ? [240, 200, 60] : A; else if (y > 7 && (x === 7 || x === 8 || (y > 10 && Math.abs(x - 7.5) < 13 - y + 1))) c = [80, 140, 50]; else alpha = 0; }
@@ -83,7 +83,7 @@ function shape(b) {
   if (n.endsWith('_stairs') && p.half === 'top') return [[m, [0, 8, 0, 16, 16, 16]], [m, rot([0, 0, 0, 16, 8, 8], p.facing)]];
   if (n.endsWith('_stairs')) return [[m, [0, 0, 0, 16, 8, 16]], [m, rot([0, 8, 0, 16, 16, 8], p.facing)]];
   if (n === 'iron_bars') { const out = [['bars', [7, 0, 7, 9, 16, 9]]]; for (const d of ['north', 'south', 'east', 'west']) if (p[d] === 'true') out.push(['bars', rot([7, 13, 0, 9, 16, 7], d)], ['bars', rot([7, 1, 0, 9, 3, 7], d)], ['bars', rot([7, 3, 2, 9, 13, 4], d)]); return out; }
-  if (n.endsWith('_wall_banner')) return [['wool_' + n.slice(0, -12), rot([2, 0, 15, 14, 14, 16], p.facing)]];
+  if (n.endsWith('_wall_banner')) return [['wool_' + n.slice(0, -12), rot([1, -13, 14, 15, 13, 16], p.facing)]];
   if (n === 'wall_torch') return [['oak_planks', rot([7, 3, 11, 9, 11, 16], p.facing === 'south' ? 'south' : p.facing)], ['glow', rot([6, 10, 10, 10, 14, 14], p.facing)]];
   if (n.endsWith('_fence') || n === 'glass_pane') {
     const g = n === 'glass_pane', out = [], arms = ['north', 'south', 'east', 'west'].filter(d => p[d] === 'true');
@@ -99,7 +99,7 @@ function shape(b) {
   if (n === 'farmland') return [['farmland', [0, 0, 0, 16, 15, 16]]];
   if (n.endsWith('_trapdoor') && p.open === 'false') { const v = n === 'iron_trapdoor' ? 'vent' : m; return [[v, p.half === 'top' ? [0, 13, 0, 16, 16, 16] : [0, 0, 0, 16, 3, 16]]]; }
   if (n.endsWith('_trapdoor')) return [[n === 'iron_trapdoor' ? 'vent' : m, rot([0, 0, 13, 16, 16, 16], p.facing)]];
-  if (n.endsWith('_door')) return [[n, rot([0, 0, 13, 16, 16, 16], p.facing)]];
+  if (n.endsWith('_door')) return [[p.half === 'lower' ? f => n + handle(p, f) : n, rot([0, 0, 13, 16, 16, 16], p.facing)]];
   if (n.endsWith('_carpet')) return [['wool_' + n.slice(0, -7), [0, 0, 0, 16, 1, 16]]];
   if (n.endsWith('_bed')) { const w = 'wool_' + n.slice(0, -4), l = [['oak_planks', [0, 0, 0, 16, 4, 16]]]; return p.part === 'head' ? [...l, ['wool_white', rot([0, 4, 0, 16, 10, 8], p.facing)], [w, rot([0, 4, 8, 16, 9, 16], p.facing)]] : [...l, [w, [0, 4, 0, 16, 9, 16]]]; }
   if (n === 'lantern') { const y = p.hanging === 'true' ? 1 : 0; return [['glow', [5, y, 5, 11, y + 7, 11]], ['metal', [6, y + 7, 6, 10, y + 9, 10]], ...(y ? [['metal', [7, 10, 7, 9, 16, 9]]] : [])]; }
@@ -115,6 +115,9 @@ const FACES = [ // normal, then the two in-plane axes
   { n: [0, 1, 0], u: 0, v: 2, us: 1, l: 1 }, { n: [0, -1, 0], u: 0, v: 2, us: 1, l: .6 },
   { n: [0, 0, 1], u: 0, v: 1, us: 1, l: .92 }, { n: [0, 0, -1], u: 0, v: 1, us: -1, l: .92 },
 ];
+// The handle is on the side away from the hinge. Opposite faces are drawn mirrored, so each face works out its own picture.
+const HINGE_LEFT = { north: [-1, 0], south: [1, 0], east: [0, -1], west: [0, 1] };
+const handle = (p, f) => { const F = FACES[f], [x, z] = HINGE_LEFT[p.facing], away = p.hinge === 'left' ? -1 : 1, side = (F.u === 0 ? x : z) * away * (F.us || 1); return F.n[1] || !side ? '' : side > 0 ? '_r' : '_l'; };
 // hide(x, y, z, roofTag) says which blocks the current view leaves out
 function meshHouse(H, hide, atlas) {
   const { sx, sy, sz, cells, roofTag, at } = H, solid = new Uint8Array(cells.length), seen = new Uint8Array(cells.length);

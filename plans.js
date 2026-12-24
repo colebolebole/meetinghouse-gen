@@ -126,8 +126,8 @@ function planSheets(H, shoot, info) {
     }
     const h = plan.house;
     dim(g, px(h.x0), oy - 26, px(h.x1 + 1), oy - 26, `${h.x1 - h.x0 + 1} blocks`); dim(g, ox - 28, pz(h.z0), ox - 28, pz(h.z1 + 1), `${h.z1 - h.z0 + 1} blocks`);
-    if (plan.front === 'below') text(g, 'Street side', px((r.x0 + r.x1 + 1) / 2), oy + nz * s + 26, 22, { a: 'center', c: SOFT });
-    else { g.save(); g.translate(ox - 56, oy + nz * s / 2); g.rotate(-Math.PI / 2); text(g, 'Street side', 0, 0, 22, { a: 'center', c: SOFT }); g.restore(); }
+    if (plan.front === 'below') text(g, 'Front', px((r.x0 + r.x1 + 1) / 2), oy + nz * s + 26, 22, { a: 'center', c: SOFT });
+    else { g.save(); g.translate(ox - 56, oy + nz * s / 2); g.rotate(-Math.PI / 2); text(g, 'Front', 0, 0, 22, { a: 'center', c: SOFT }); g.restore(); }
   };
 
   // ---- sheets
@@ -159,12 +159,12 @@ function planSheets(H, shoot, info) {
     text(g, `${sheet.vents.length} vents and ${sheet.ducts.length} blocks of duct, fed by the furnace in the mechanical room`, SHEET.w - 70, y + 23, 23, { a: 'right', c: SOFT });
   }]);
   list.push(['Elevations', g => {
-    [['Street front', 0], ['Rear', Math.PI], ['Left side', -Math.PI / 2], ['Right side', Math.PI / 2]].forEach(([n, a], i) => {
+    [['Front', 0], ['Rear', Math.PI], ['Left side', -Math.PI / 2], ['Right side', Math.PI / 2]].forEach(([n, a], i) => {
       const x = 70 + (i % 2) * 940, y = 150 + (i >> 1) * 580; put(g, shoot(1380, 760, { view: 'out', a, b: 0 }), x, y, 920, 507); text(g, n, x + 460, y + 545, 28, { a: 'center', w: 500 });
     });
   }]);
   list.push(['Section', g => { put(g, shoot(1840, 1040, { view: 'cut', a: H.cutX !== undefined ? (H.o.mirror ? -1 : 1) * Math.PI / 2 : 0, b: 0 }), 70, 150, SHEET.w - 140, 1040); text(g, 'Cut along the middle of the building', SHEET.w / 2, 1270, 28, { a: 'center', w: 500 }); }]);
-  list.push(['Site and roof', g => { put(g, shoot(1500, 1100, { view: 'out', a: 0, b: Math.PI / 2, yard: true }), 70, 140, SHEET.w - 140, 1090); text(g, `Lot ${H.sx} by ${H.sz} blocks, ${H.program.stalls} parking stalls, street at the bottom`, SHEET.w / 2, 1290, 26, { a: 'center', w: 500 }); }]);
+  list.push(['Site and roof', g => { put(g, shoot(1500, 1100, { view: 'out', a: 0, b: Math.PI / 2, yard: true }), 70, 140, SHEET.w - 140, 1090); text(g, `Lot ${H.sx} by ${H.sz} blocks, ${H.program.stalls} parking stalls, front at the bottom`, SHEET.w / 2, 1290, 26, { a: 'center', w: 500 }); }]);
   list.push(['Blocks needed', g => {
     const rows = info.blocks, per = Math.ceil(rows.length / 3), step = Math.min(44, 1090 / per);
     rows.forEach(([n, c], i) => { const x = 70 + Math.floor(i / per) * 640, y = 180 + (i % per) * step, f = Math.min(25, step * .66); g.fillStyle = mix(color(n), .05); g.fillRect(x, y - f * .8, f, f); text(g, niceName(n), x + f + 14, y, f); text(g, c.toLocaleString(), x + 560, y, f, { a: 'right', w: 500 }); line(g, x, y + step * .28, x + 560, y + step * .28, 1, '#e4d9ce'); });
