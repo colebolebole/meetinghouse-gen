@@ -22,11 +22,12 @@ const TEX = (() => {
     orange_terracotta: ['noise', '#a15426', 3], light_gray_terracotta: ['noise', '#876b62', 3], gray_terracotta: ['noise', '#3a2a24', 3], tuff: ['noise', '#6d6e67', 9], mossy_cobblestone: ['cobble', '#6f7a5f', '#535a48'],
     smooth_red_sandstone: ['noise', '#b5621f', 5], cut_red_sandstone: ['block', '#bd6722', '#9a5019'], cherry_leaves: ['leaf', '#e5adc6'], dark_oak_leaves: ['leaf', '#3f7328'], cherry_log: ['bark', '#54333f'], dark_oak_log: ['bark', '#3c2f1b'],
     cornflower: ['flower', '#4668d8'], allium: ['flower', '#b87ce0'], pink_tulip: ['flower', '#eeb5d8'], orange_tulip: ['flower', '#e5792a'],
+    podzol: ['noise', '#5e4224', 16], sand: ['noise', '#dbcfa3', 8], cactus: ['bark', '#5b8a34'], yellow_concrete: ['noise', '#f0af15', 2],
     daylight_detector: ['tile', '#24304f', '#6f7c96'], poppy: ['flower', '#d8301f'], dandelion: ['flower', '#f5cf2a'], azure_bluet: ['flower', '#eef0e4'], oxeye_daisy: ['flower', '#ffffff'],
   };
   for (const w in wood) { t[w + '_planks'] = ['planks', wood[w]]; t[w + '_door'] = ['door', wood[w]]; }
   Object.assign(t, { birch_log: ['bark', '#d5d3ca'], oak_log: ['bark', '#6b5232'], spruce_log: ['bark', '#3b2614'], stripped_birch_log: ['bark', '#c8b57a'], stripped_dark_oak_log: ['bark', '#604327'] });
-  for (const [n, c] of Object.entries({ red: '#a62a22', gray: '#4a4f54', light_blue: '#3fafd6', orange: '#ee7a16', brown: '#744a2b', lime: '#74ba1c', blue: '#37409f', light_gray: '#92928b', yellow: '#f5c52b', green: '#58702a', cyan: '#168c94', white: '#eceeee' })) t['wool_' + n] = ['noise', c, 8];
+  for (const [n, c] of Object.entries({ red: '#a62a22', gray: '#4a4f54', light_blue: '#3fafd6', orange: '#ee7a16', brown: '#744a2b', lime: '#74ba1c', blue: '#37409f', light_gray: '#92928b', yellow: '#f5c52b', green: '#58702a', cyan: '#168c94', white: '#eceeee', black: '#1b1c20' })) t['wool_' + n] = t[n + '_wool'] = ['noise', c, 8];
   return t;
 })();
 const SIDE = 16, PAD = 16, CELL = 48, COLS = 16;
@@ -91,6 +92,9 @@ function shape(b) {
     for (const d of arms) out.push([m, rot([7, 6, 0, 9, 9, 6], d)], [m, rot([7, 12, 0, 9, 15, 6], d)]);
     return out;
   }
+  if (n === 'cactus') return [['cactus', [1, 0, 1, 15, 16, 15]]];
+  if (n === 'lightning_rod') return [['iron_block', [7, 0, 7, 9, 12, 9]], ['iron_block', [6, 12, 6, 10, 16, 10]]];
+  if (n === 'lectern') return [['oak_planks', [4, 0, 4, 12, 10, 12]], ['oak_planks', [0, 10, 1, 16, 13, 15]], ['wool_white', [3, 13, 4, 13, 14, 12]]];
   if (n === 'water') return [['water', [0, 0, 0, 16, 16, 16]]];
   if (n === 'farmland') return [['farmland', [0, 0, 0, 16, 15, 16]]];
   if (n.endsWith('_trapdoor') && p.open === 'false') { const v = n === 'iron_trapdoor' ? 'vent' : m; return [[v, p.half === 'top' ? [0, 13, 0, 16, 16, 16] : [0, 0, 0, 16, 3, 16]]]; }
