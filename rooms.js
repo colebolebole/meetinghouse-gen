@@ -203,6 +203,7 @@ function decorator(K, o, Q) {
       place(r, PIECE.bar()); place(r, PIECE.loveseat()); extras(r, [PIECE.tvSmall, () => PIECE.books(2), PIECE.armchair, PIECE.tree, PIECE.shelf], .4);
     },
     kitchen: r => { kitchen(r, r.open); if (r.eat) table({ ...r, zone: { x0: r.x0 + 1, x1: r.x1, z0: r.z0 + 2, z1: r.z1 } }); extras(r, [PIECE.tree, PIECE.towel, () => PIECE.sideboard(2)], .42); },
+    sun: r => { place(r, PIECE.loveseat(), 'center'); extras(r, [PIECE.armchair, PIECE.tree, PIECE.tree, PIECE.floorlamp], .4); soft(r); },
     dining: r => { table(r); extras(r, [() => PIECE.sideboard(3), PIECE.tree, () => PIECE.sideboard(2), PIECE.floorlamp], .45); },
     main: r => { place(r, PIECE.bed2(beds.pop()), 'center') || place(r, PIECE.bed1(col())); extras(r, [PIECE.dresser, PIECE.wardrobe, PIECE.armchair, PIECE.desk, PIECE.tree, PIECE.shelf, PIECE.tvSmall], .48); soft(r); },
     bedroom: r => { const c = beds.pop() || col(); if (!(r.x1 - r.x0 > 4 && Q.chance(.5) && place(r, PIECE.bed2(c), 'center'))) { place(r, PIECE.bed1(c)); if (Q.chance(.35)) place(r, PIECE.bed1(c)); } place(r, PIECE.desk()); extras(r, [PIECE.dresser, () => PIECE.books(2), PIECE.chest, PIECE.wardrobe, PIECE.tree, PIECE.shelf], .48); soft(r); },

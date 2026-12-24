@@ -130,7 +130,8 @@ function planSheets(H, shoot, info) {
   const frame = (g, name, i, n) => {
     g.fillStyle = PAPER; g.fillRect(0, 0, SHEET.w, SHEET.h);
     text(g, name, 70, 104, 54, { w: 600 }); line(g, 70, SHEET.h - 84, SHEET.w - 70, SHEET.h - 84, 2);
-    text(g, `${niceName(H.facts.name)}, ${H.facts.w} by ${H.facts.d} blocks, ${sqft(H.area.living).toLocaleString('en-US')} sq ft`, 70, SHEET.h - 42, 24, { w: 500 }); text(g, 'Seed ' + info.seed, SHEET.w / 2, SHEET.h - 42, 24, { a: 'center', c: SOFT }); text(g, `Sheet ${i + 1} of ${n}`, SHEET.w - 70, SHEET.h - 42, 24, { a: 'right', c: SOFT });
+    const foot = `${niceName(H.facts.name)}, ${H.facts.w} by ${H.facts.d} blocks, ${sqft(H.area.living).toLocaleString('en-US')} sq ft`, seedAt = SHEET.w * .56; let fs = 24; do g.font = `500 ${fs}px ${F}`; while (g.measureText(foot).width > seedAt - 270 && --fs > 11);     // long duplex names are set smaller
+    text(g, foot, 70, SHEET.h - 42, fs, { w: 500 }); text(g, 'Seed ' + info.seed, seedAt, SHEET.h - 42, 24, { a: 'center', c: SOFT }); text(g, `Sheet ${i + 1} of ${n}`, SHEET.w - 70, SHEET.h - 42, 24, { a: 'right', c: SOFT });
   };
   const key = (g, x, y) => {
     const it = [['Wall', () => { g.fillStyle = INK; g.fillRect(0, 0, 30, 30); }], ['Window', () => { g.fillStyle = '#8cc4dc'; g.fillRect(0, 9, 30, 12); line(g, 0, 1, 30, 1); line(g, 0, 29, 30, 29); }], ['Door', () => { line(g, 2, 28, 2, 2, 3, RED); g.lineWidth = 1.5; g.beginPath(); g.arc(2, 28, 26, -Math.PI / 2, 0); g.stroke(); }], ['Vent', () => { g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(4, 4, 22, 22); line(g, 4, 4, 26, 26, 2, RED); }], ['Stairs', () => { line(g, 0, 15, 24, 15, 3, RED); g.fillStyle = RED; g.beginPath(); g.moveTo(32, 15); g.lineTo(20, 8); g.lineTo(20, 22); g.fill(); }]];
@@ -140,10 +141,15 @@ function planSheets(H, shoot, info) {
   const put = (g, pic, x, y, w, h) => { const k = Math.min(w / pic.width, h / pic.height); g.drawImage(pic, x + (w - pic.width * k) / 2, y + (h - pic.height * k) / 2, pic.width * k, pic.height * k); };
   const list = [['Overview', g => {
     put(g, shoot(1300, 1060, { view: 'out', a: H.o.garage === 'left' ? .5 : -.5, b: .3, yard: true, persp: true }), 70, 140, 1240, 1150);
-    let y = 140; const x = 1380, row = (a, b) => { text(g, a, x, y, 23); text(g, b, SHEET.w - 70, y, 23, { a: 'right', c: SOFT }); y += 32; };
+    let y = 140; const x = 1380, own = p => p.rooms.filter(q => !q.copy), heads = H.mixed ? H.doors.length : H.plans.length, lines = info.materials.length + (H.mixed ? H.area.floors.length : H.plans.reduce((t, p) => t + own(p).length, 0)), gap = Math.min(32, (SHEET.h - 124 - 140 - 38 - 96 - 36 - 16 - heads * 54) / lines), size = Math.min(23, gap * .74);   // long room lists are set tighter
+    const row = (a, b) => { text(g, a, x, y, size); text(g, b, SHEET.w - 70, y, size, { a: 'right', c: SOFT }); y += gap; };
     text(g, 'Floor area', x, y, 29, { w: 600 }); text(g, 'at ' + scaleNote(), SHEET.w - 70, y, 23, { a: 'right', c: SOFT }); y += 38;
     row('Living area', bothUnits(H.area.living)); row('Garage', bothUnits(H.area.garage)); row('Total', bothUnits(H.area.total)); y += 16;
-    for (const p of [...H.plans].reverse()) { text(g, p.name, x, y, 29, { w: 600 }); y += 38; for (const q of p.rooms) { const a = q.x1 - q.x0 + 1, b = q.z1 - q.z0 + 1; row(q.name, `${a} × ${b},  ${bothUnits(a * b)}`); } y += 16; }
+    if (H.mixed) H.doors.forEach((_, i) => {        // different homes: each one's floors here, its rooms on its own sheets
+      const tag = `Home ${i + 1} `; text(g, tag + '(' + H.homeAt(H.doors[i][0]).facts.name + ')', x, y, 29, { w: 600 }); y += 38;
+      for (const [t, v] of H.area.floors) if (t.startsWith(tag)) row(niceName(t.slice(tag.length)), bothUnits(v)); y += 16;
+    });
+    else for (const p of [...H.plans].reverse()) { text(g, p.name + (H.homes ? ', each home' : ''), x, y, 29, { w: 600 }); y += 38; for (const q of own(p)) { const a = q.x1 - q.x0 + 1, b = q.z1 - q.z0 + 1; row(q.name, `${a} × ${b},  ${bothUnits(a * b)}`); } y += 16; }
     text(g, 'Materials', x, y, 29, { w: 600 }); y += 36;
     for (const [a, b] of info.materials) { row(a, b); }
   }]];

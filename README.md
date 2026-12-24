@@ -8,15 +8,17 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 
 ## Features
 
-- **Six house types:** see the table below
-- **Eleven roofs:** side gable, front gable, hip, cross gable, Dutch gable, saltbox, gambrel, mansard, shed, flat, and butterfly
-- **Two design sets:** Expanded uses everything here, and Original keeps to the first version's choices
+- **31 house types:** six basic shapes, plus versions with extra wings, sunrooms, five levels, attached neighbors, or a garage beside the living room
+- **Duplexes and rows:** any house type can be a duplex or a row of three or four, see below
+- **Twelve roofs:** side gable, front gable, hip, cross gable, Dutch gable, saltbox, gambrel, mansard, shed, flat, butterfly, and boxed gable (a street gable on a strip of hip)
+- **Three design sets:** Everything draws from all 31 types, Expanded from the first six, and Original keeps to the first version's choices
 - **Seeds:** any text works as a seed, and random ones never run out in practice
+- **Exterior parts:** bay windows, arched windows and garage doors, half-height brick, and solar panels made of daylight detectors
 - **Settings:** size, roof, garage, siding, brick or stone, trim, windows, porch, chimney, siding pattern, front garden, back yard, and more
 - **Real floor plans:** kitchens, bedrooms, bathrooms, closets, laundry rooms, and garages, all furnished
-- **Ductwork:** hollow white concrete ducts run from a furnace in the garage to an iron trapdoor vent in every room
+- **Ductwork:** hollow white concrete ducts run from a furnace in the garage to an iron trapdoor vent in every main room; in-law suites and rooms over the garage have their own heater
 - **3D preview:** floor-by-floor views, a movable cutaway, a layer slider, and a first-person walkthrough
-- **House plans:** seven printable sheets with floor plans, elevations, a section, and a block list, saved as a PDF or PNGs
+- **House plans:** seven printable sheets (eight for a five-level split) with floor plans, elevations, a section, and a block list, saved as a PDF or PNGs
 - **Floor area:** square feet and square meters for the house, each floor, and each room
 - **Share links:** one link holds the seed and every setting
 - **Export:** `.schem` for WorldEdit and `.litematic` for Litematica
@@ -37,6 +39,38 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 | Split-entry with garage wing | The same change for a split-entry |
 
 The garage wing can also be a carport. Back-splits always have one.
+
+![The newer house types](docs/more-types.jpg)
+
+| Newer types | Shape |
+|---|---|
+| Breezeway (side-split, split-entry, back-split) | The garage stands apart, joined by a covered walk |
+| In-law suite (side-split, split-entry, front-split) | A one-story apartment on the end, with its own front door, sitting room, bedroom, and bath |
+| Side-split with room over garage | The bedroom floor carries on over the garage wing |
+| Sunroom (side-split, split-entry, front-split) | A glass room in place of the back deck |
+| Five-level split | Another half flight up to a loft, bedroom, and bath over the main floor, with or without a garage wing. Always has a small front step |
+| Pair (all four shapes) | Two mirrored homes sharing an end wall |
+| Row of four (side-split, split-entry) | Four attached homes |
+| Garage by living room (side-split) | The garage is level with the lawn at the living room end, under one long roof. It can sit flush, have its own street gable, or reach far forward with a workshop behind it, and comes with a sunroom, an in-law suite, as a pair, or as a row |
+
+![Side-splits with the garage by the living room](docs/end-garages.jpg)
+
+### Duplexes and rows
+
+![Duplexes and rows](docs/duplexes.jpg)
+
+The **Homes** menu joins any house type to its neighbors. Every home has its own front door, stairs, garage, and rooms, and its own end wall.
+
+| Homes | Layout |
+|---|---|
+| Joined at the bedroom end, or at the living room end | Two mirrored homes |
+| Both facing the same way | Two homes repeated instead of mirrored |
+| Each home its own colors | Different siding, shutters, and front doors |
+| One home set back | The second home stands 3 or 4 blocks behind the first |
+| Two different house types | For example a split-entry beside a five-level split, level or set back |
+| Rows of three or four | Matching, colorful, stepping back, or all different house types |
+
+"As the house type says" keeps a type as it is listed, and links from before this menu open that way.
 
 ## Run it
 
@@ -106,7 +140,7 @@ Use `//undo` if it lands in the wrong place.
 ### Changing the code
 
 - Share links store each setting as its position in a menu. Add new choices to the **end** of a menu, and new settings to the end of `CODED` in `index.html`, or old links will open different houses.
-- The **Design set** menu lists Original first, so links made before it existed open as Original and still give the same house. Keep new random choices behind the Expanded set.
+- The **Design set** menu lists Original first, so links made before it existed open as Original and still give the same house. The Everything set was added the same way, so Expanded links still draw from the first six types. Keep new random choices behind a new set.
 - Changing the building rules can change what an existing seed produces. The page shows a notice when a link was made with a different version of the rules.
 
 ## Good to know

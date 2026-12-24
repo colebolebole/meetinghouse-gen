@@ -22,7 +22,7 @@ const TEX = (() => {
     orange_terracotta: ['noise', '#a15426', 3], light_gray_terracotta: ['noise', '#876b62', 3], gray_terracotta: ['noise', '#3a2a24', 3], tuff: ['noise', '#6d6e67', 9], mossy_cobblestone: ['cobble', '#6f7a5f', '#535a48'],
     smooth_red_sandstone: ['noise', '#b5621f', 5], cut_red_sandstone: ['block', '#bd6722', '#9a5019'], cherry_leaves: ['leaf', '#e5adc6'], dark_oak_leaves: ['leaf', '#3f7328'], cherry_log: ['bark', '#54333f'], dark_oak_log: ['bark', '#3c2f1b'],
     cornflower: ['flower', '#4668d8'], allium: ['flower', '#b87ce0'], pink_tulip: ['flower', '#eeb5d8'], orange_tulip: ['flower', '#e5792a'],
-    poppy: ['flower', '#d8301f'], dandelion: ['flower', '#f5cf2a'], azure_bluet: ['flower', '#eef0e4'], oxeye_daisy: ['flower', '#ffffff'],
+    daylight_detector: ['tile', '#24304f', '#6f7c96'], poppy: ['flower', '#d8301f'], dandelion: ['flower', '#f5cf2a'], azure_bluet: ['flower', '#eef0e4'], oxeye_daisy: ['flower', '#ffffff'],
   };
   for (const w in wood) { t[w + '_planks'] = ['planks', wood[w]]; t[w + '_door'] = ['door', wood[w]]; }
   Object.assign(t, { birch_log: ['bark', '#d5d3ca'], oak_log: ['bark', '#6b5232'], spruce_log: ['bark', '#3b2614'], stripped_birch_log: ['bark', '#c8b57a'], stripped_dark_oak_log: ['bark', '#604327'] });
@@ -78,6 +78,8 @@ const rot = ([x0, y0, z0, x1, y1, z1], f) => f === 'north' ? [x0, y0, z0, x1, y1
 function shape(b) {
   const n = b.n, p = b.p || {}, stem = n.replace(/_(slab|stairs|fence|trapdoor)$/, ''), m = MATERIAL[stem] || stem;
   if (n.endsWith('_slab')) return [[m, p.type === 'top' ? [0, 8, 0, 16, 16, 16] : [0, 0, 0, 16, 8, 16]]];
+  if (n === 'daylight_detector') return [[n, [0, 0, 0, 16, 6, 16]]];
+  if (n.endsWith('_stairs') && p.half === 'top') return [[m, [0, 8, 0, 16, 16, 16]], [m, rot([0, 0, 0, 16, 8, 8], p.facing)]];
   if (n.endsWith('_stairs')) return [[m, [0, 0, 0, 16, 8, 16]], [m, rot([0, 8, 0, 16, 16, 8], p.facing)]];
   if (n === 'iron_bars') { const out = [['bars', [7, 0, 7, 9, 16, 9]]]; for (const d of ['north', 'south', 'east', 'west']) if (p[d] === 'true') out.push(['bars', rot([7, 13, 0, 9, 16, 7], d)], ['bars', rot([7, 1, 0, 9, 3, 7], d)], ['bars', rot([7, 3, 2, 9, 13, 4], d)]); return out; }
   if (n.endsWith('_wall_banner')) return [['wool_' + n.slice(0, -12), rot([2, 0, 15, 14, 14, 16], p.facing)]];
