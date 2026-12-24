@@ -103,9 +103,12 @@ function planSheets(H, shoot, info) {
       else if (k === 'window') { rect(x, z, '#ffffff'); if (across) { rect(x, z, '#8cc4dc', 0, .36, 1, .28); line(g, px(x), pz(z) + 1, px(x + 1), pz(z) + 1, 2); line(g, px(x), pz(z + 1) - 1, px(x + 1), pz(z + 1) - 1, 2); } else { rect(x, z, '#8cc4dc', .36, 0, .28, 1); line(g, px(x) + 1, pz(z), px(x) + 1, pz(z + 1), 2); line(g, px(x + 1) - 1, pz(z), px(x + 1) - 1, pz(z + 1), 2); } }
       else if (k === 'door') {
         rect(x, z, '#ffffff'); const q = at(H, x, y, z), [a, b] = DIR[q.p.facing];
-        g.strokeStyle = RED; g.lineWidth = 3; g.beginPath();
-        if (b) { const zz = b > 0 ? pz(z + 1) : pz(z); g.moveTo(px(x), zz); g.lineTo(px(x), zz + b * s * .92); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(px(x), zz, s * .92, b > 0 ? 0 : -Math.PI / 2, b > 0 ? Math.PI / 2 : 0); }
-        else { const xx = a > 0 ? px(x + 1) : px(x); g.moveTo(xx, pz(z)); g.lineTo(xx + a * s * .92, pz(z)); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(xx, pz(z), s * .92, a > 0 ? 0 : Math.PI / 2, a > 0 ? Math.PI / 2 : Math.PI); }
+        // the leaf stands open at its hinge, with an arc back to where it closes
+        const left = q.p.hinge !== 'right', [i, j] = HINGE_LEFT[q.p.facing].map(v => left ? v : -v), r = s * .92;
+        const hx = b ? px(x + (i > 0 ? 1 : 0)) : px(x + (a > 0 ? 1 : 0)), hz = b ? pz(z + (b > 0 ? 1 : 0)) : pz(z + (j > 0 ? 1 : 0));
+        const open = Math.atan2(b, a), shut = Math.atan2(-j, -i), turn = Math.atan2(Math.sin(shut - open), Math.cos(shut - open));
+        g.strokeStyle = RED; g.lineWidth = 3; g.beginPath(); g.moveTo(hx, hz); g.lineTo(hx + a * r, hz + b * r); g.stroke();
+        g.lineWidth = 1.5; g.beginPath(); g.arc(hx, hz, r, open, shut, turn < 0);
         g.stroke();
       }
     }
