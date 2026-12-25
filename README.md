@@ -10,10 +10,10 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 
 ## Features
 
-- **Ten plans:** two Calvert, two Creston, three Granger, the Vineyard 300, the Heritage 24, and The Huber, modeled on a real building in Ohio
+- **Thirteen plans:** two Calvert, two Creston, three Granger, the Vineyard 300, the Heritage 24, three older plans from 1963 to 1979, and The Huber, modeled on a real building in Ohio
 - **Real layouts:** chapel, rostrum, cultural center and platform down the middle, halls on both sides, offices and classrooms along the outside
 - **Real-life size:** two feet to a block. Each standard plan lands within 13% of the published floor area
-- **Steeples:** on a masonry tower at the front or on the roof, in three heights
+- **Steeples:** on a masonry tower at the front, on the roof, or detached on the lawn, in three heights
 - **Ten sets of materials:** red, brown, tan and white brick, gray and dark stone, siding over stone, and desert stucco, or choose every part yourself
 - **Cultural center:** set up for basketball, conference seating, or a banquet
 - **Site:** parking, cars, walks, planting, trees, a sign, a storage shed, and a pavilion
@@ -54,6 +54,26 @@ Its "Surprise me" settings stay close to the real building. Pick materials, a st
 ![The floor plan sheet of a Vineyard 300 style stake center](docs/floor-plan.jpg)
 
 ![The inside of a chapel, facing the rostrum](docs/chapel.jpg)
+
+### Older plans
+
+| Plan | What sets it apart |
+|---|---|
+| Dalton (1963) | A gabled chapel and cultural center standing above long, nearly flat wings, with a ribbed front and a brick tower beside it. The real one was built 136 times, counting its predecessor, the Freeman |
+| Brower (1977) | The first to put everything under one wide gabled roof. A front of brick panels in a pale frame, no front windows, and a three-pole steeple |
+| Cody (1979) | A long hipped roof with small end gables, rooms in front of the rostrum, entries on the long sides, and a three-pole steeple |
+
+These follow drawings by Richard W. Jackson, a Church architect, and photos of finished buildings. **Their sizes are estimates** made from the drawings, and the room names mostly follow the newer plans. "Surprise me" does not pick them, so older seeds keep their buildings.
+
+### Detached steeples
+
+In the late 1970s and 1980s, more and more standard-plan meetinghouses had their steeples standing apart from the building. Pick one under **Steeple**, with any plan:
+
+- **Three poles:** slim poles of stepped heights in a cluster, a common low-cost steeple of the 1980s
+- **Spire on legs:** a slender spire held up on four open legs with cross ties, after one in Narragansett, Rhode Island
+- **Brick tower:** a square masonry pier with a pale top and a needle, as on the 1960s plans
+
+All of them stand on a low base that matches the walls, and the lot grows a little to fit them. "Surprise me" picks one only for the older plans above, so older seeds keep their steeples.
 
 ### Ducts and vents
 
@@ -155,6 +175,8 @@ Full credit for the original designs goes to **[The Church of Jesus Christ of La
 |---|---|
 | Granger 250 Meetinghouse and Stake Center, Granger 300, Vineyard 300, and Heritage 24: floor plans and renderings | [Meetinghouse Standard Plans](https://aec.churchofjesuschrist.org/standard_plans/) |
 | Calvert 60 and 100, Creston 150 and 200, building areas, room programs, sample site plan, and exterior styles | [Design Planning Brochure, US Standard Plans](https://aec.churchofjesuschrist.org/standard_plans/Design_Planning_Brochure.pdf) (updated June 17, 2026) |
+| Dalton, Brower, and Cody: floor plan drawings by Richard W. Jackson (*Places of Worship*), building counts, and photos | LDS Meetinghouse Architecture: [Standard Plans 1958-78](https://ldsmeetinghousearchitecture.com/2022/10/06/lds-standard-plans-1958-80/) and [1977-Present](https://ldsmeetinghousearchitecture.com/2022/10/10/return-to-traditionalism-1978-present/) |
+| Detached steeples: history and photos | Martha Sonntag Bradley, ["The Mormon Steeple: A Symbol of What?"](https://sunstone.org/wp-content/uploads/sbi/articles/089-39-48.pdf), *Sunstone*, September 1992 |
 | The Huber: exterior photo and address | [Meetinghouse Locator](https://maps.churchofjesuschrist.org/wards/184292) |
 
 The plan names, original designs, drawings, renderings, and photos belong to the Church and its rights holders. None of those files are included in this repository. The MIT license in this repository covers this project's code only, and gives no rights to the Church's designs, names, or materials.

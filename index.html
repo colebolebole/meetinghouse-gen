@@ -145,7 +145,7 @@ function paint(tw, th) {
 // put a building in the scene and aim the camera at it
 function stage(h, v, reframe) {
   const rule = HIDE[v](h), bx = h.box, bare = !yard && h === H;
-  const g = meshHouse(h, bare ? (x, y, z, t) => x < bx[0] || x > bx[1] || z < bx[2] || z > bx[3] || rule(x, y, z, t) : rule, atlas);
+  const g = meshHouse(h, bare ? (x, y, z, t) => (t !== 8 || v === 'cut') && (x < bx[0] || x > bx[1] || z < bx[2] || z > bx[3]) || rule(x, y, z, t) : rule, atlas);
   mesh.geometry.dispose(); lit.geometry.dispose(); mesh.geometry = g.main; lit.geometry = g.glow;
   if (!reframe) return;
   const s = h.o.mirror ? -1 : 1, r = Math.max(h.sx, h.sz) * .75, far = r / 32;
@@ -201,7 +201,7 @@ function show(reframe) {
 
 // ---- floor area, in both units
 function listArea() {
-  $('living').textContent = bothUnits(H.area.total) + `, ${H.program.est ? "modeled on a real building of" : "after a published plan of"} ${H.program.real.toLocaleString("en-US")} sq ft`;
+  $('living').textContent = bothUnits(H.area.total) + (H.program.year ? `, after a ${H.program.year} standard plan, with the size estimated from a drawing` : `, ${H.program.est ? "modeled on a real building of" : "after a published plan of"} ${H.program.real.toLocaleString("en-US")} sq ft`);
   const tr = (n, m, big) => `<tr${big ? ' class="t"' : ''}><td>${n}</td><td>${sqft(m).toLocaleString('en-US')} sq ft</td><td>${sqm(m).toLocaleString('en-US')} m²</td></tr>`;
   $('area').innerHTML = tr('Building', H.area.total, 1) + H.area.groups.map(([n, m]) => tr(n, m, 1)).join('') + H.boxes.map(q => tr(q.name, (q.x1 - q.x0 + 1) * (q.z1 - q.z0 + 1))).join('');
 }
@@ -390,7 +390,7 @@ if (!gl) $('browse').hidden = true;
 const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600);
 function shoot(w, h, { view: v, a, b, yard: lawn, persp }) {
   const bx = H.box, cutWas = cutAt; cutAt = null; const rule = HIDE[v](H); cutAt = cutWas;
-  const g = meshHouse(H, lawn ? rule : (x, y, z, t) => x < bx[0] || x > bx[1] || z < bx[2] || z > bx[3] || y < H.G - (v === 'cut' ? 3 : 0) || rule(x, y, z, t), atlas);
+  const g = meshHouse(H, lawn ? rule : (x, y, z, t) => (t !== 8 || v === 'cut') && (x < bx[0] || x > bx[1] || z < bx[2] || z > bx[3]) || y < H.G - (v === 'cut' ? 3 : 0) || rule(x, y, z, t), atlas);
   mesh.geometry.dispose(); lit.geometry.dispose(); mesh.geometry = g.main; lit.geometry = g.glow;
   const s = H.o.mirror ? -1 : 1, k = Math.max(H.sx, H.sz) / 45, mx = H.sx / 2, mz = H.sz / 2, c = lawn ? [mx, H.top / 2, mz] : [(bx[0] + bx[1] + 1) / 2, (H.G + H.top) / 2, (bx[2] + bx[3] + 1) / 2];
   scene.background = new THREE.Color(PAPER); sun.color.set('#fff1d8'); sun.intensity = .8; sky.color.set('#f2f8ff'); sky.groundColor.set('#b9ad98'); sky.intensity = .95; glow.color.set('#ffffff');
@@ -401,7 +401,8 @@ function shoot(w, h, { view: v, a, b, yard: lawn, persp }) {
   let use = flat;
   if (persp) { use = cam; cam.fov = 32; cam.near = 1; cam.aspect = w / h; const d = Math.max(bx[1] - bx[0], bx[3] - bx[2]) * 1.9; cam.position.set(c[0] + dir[0] * d, 10 + dir[1] * d, c[2] + dir[2] * d); cam.lookAt(c[0], 10, c[2]); }
   else {
-    const wide = b > 1 ? (lawn ? H.sx : bx[1] - bx[0] + 1) : Math.abs(dir[0]) > .7 ? bx[3] - bx[2] + 1 : bx[1] - bx[0] + 1, tall = b > 1 ? (lawn ? H.sz : bx[3] - bx[2] + 1) : H.top - H.G + (v === 'cut' ? 4 : 1);
+    const out = H.spire && v !== 'cut' ? 2 * (Math.abs(dir[0]) > .7 ? Math.abs(H.spire.z - c[2]) : Math.abs(H.spire.x - c[0])) + 8 : 0;      // room for a detached steeple
+    const wide = b > 1 ? (lawn ? H.sx : bx[1] - bx[0] + 1) : Math.max(out, Math.abs(dir[0]) > .7 ? bx[3] - bx[2] + 1 : bx[1] - bx[0] + 1), tall = b > 1 ? (lawn ? H.sz : bx[3] - bx[2] + 1) : H.top - H.G + (v === 'cut' ? 4 : 1);
     const half = Math.max(wide / (w / h), tall) / 2 * 1.04; flat.left = -half * w / h; flat.right = half * w / h; flat.top = half; flat.bottom = -half;
     flat.up.set(0, b > 1 ? 0 : 1, b > 1 ? -1 : 0); flat.position.set(c[0] + dir[0] * 200, c[1] + dir[1] * 200, c[2] + dir[2] * 200); flat.lookAt(...c);
   }
@@ -466,8 +467,8 @@ Allowed values in "settings". Pick the closest value. Leave a key out if the pho
 ${Object.entries(FIELDS).map(([k, v]) => `${k}: ${v.join(' | ')}`).join('\n')}
 
 What the keys mean:
-type: the closest standard plan. Calvert is one small gabled building with its entry porch on the long side. Creston is small with a wide front gable and a steeple on the roof. Granger is a full-size building with a front steeple tower. Vineyard and Heritage are the largest stake centers. Huber is a long mid-size building lying along the street, with a hipped roof, a small gable above each end, and the steeple on the middle of the ridge.
-steeple: "tower" rises from a masonry tower at the front, "roof" sits on the ridge.
+type: the closest standard plan. Calvert is one small gabled building with its entry porch on the long side. Creston is small with a wide front gable and a steeple on the roof. Granger is a full-size building with a front steeple tower. Vineyard and Heritage are the largest stake centers. Huber is a long mid-size building lying along the street, with a hipped roof, a small gable above each end, and the steeple on the middle of the ridge. Dalton is a 1960s building with a tall gabled chapel and long, low, nearly flat wings. Brower is from the late 1970s, all under one wide gabled roof, with a windowless brick-paneled front. Cody is like Huber but larger, from 1979 on.
+steeple: "tower" rises from a masonry tower at the front, "roof" sits on the ridge, "poles" is a group of three plain poles of different heights standing on the lawn, "legs" is a slim spire held up on open legs, standing on the lawn, "pier" is a square brick tower standing beside the building with a needle on top.
 rear: the shape of the roof at the end away from the steeple.
 lot: where the parking is. base: the brick or stone. clad: whether brick or stone covers the walls or only the lower part.
 Judge colors under neutral light, ignoring shade and sunset tints.
