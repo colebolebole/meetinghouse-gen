@@ -10,7 +10,7 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 
 ## Features
 
-- **Nineteen plans:** two Calvert, two Creston, three Granger, the Vineyard 300, the Heritage 24, nine older plans from 1924 to 1979, and The Huber, modeled on a real building in Ohio
+- **Twenty plans:** two Calvert, two Creston, three Granger, the Vineyard 300, the Heritage 24, nine older plans from 1924 to 1979, and two modeled on real buildings in Ohio: The Huber and the Akron Stake Center
 - **Real layouts:** chapel, rostrum, cultural center and platform down the middle, halls on both sides, offices and classrooms along the outside
 - **Real-life size:** two feet to a block. Each standard plan lands within 13% of the published floor area
 - **Steeples:** on a masonry tower at the front, on the roof, or detached on the lawn, in three heights
@@ -50,6 +50,23 @@ This one follows the meetinghouse at 307 Huber Village Blvd in Westerville, Ohio
 No floor plan of it is public, so **where the rooms are is a guess**: a typical layout arranged to fit the real entries and size.
 
 Its "Surprise me" settings stay close to the real building. Pick materials, a steeple, or parking yourself to change it.
+
+### The Akron Stake Center
+
+This one follows the stake center at 106 East Howe Road in Tallmadge, Ohio. It is laid out at 28,728 sq ft, within half a percent of the real building's 28,616. The outside follows a photo on the Church's website, street photos, and aerial imagery:
+
+- **Entries:** four gabled ones, two on each long side, about a quarter and three quarters of the way along
+- **Roof:** long, hipped and shallow, with a small white gable near each end, dormers, and a white steeple between the first two entries
+- **Site:** parking in front and behind, joined by a drive that loops round the west end, and a brick screen by the street entry
+
+The inside follows **the building's own floor plan**, dated February 1995, so the rooms, their names and numbers, and the exits are where they were then:
+
+- **Middle:** the stand, chapel, cultural hall and stage in one long block with its corners cut off, and a hallway that runs all the way around it
+- **North side:** nursery, baptismal font, showers and restrooms between the two street entries
+- **West end:** stake and bishops' offices, the high council room, and the Young Women room
+- **East end:** the Primary and Relief Society rooms in the corners, with classrooms between them
+
+That plan has no measurements, so room sizes are scaled from it to fit the real building. Doors, furniture, finishes, and the use of a few unlabeled rooms are guesses. "Surprise me" does not pick this plan.
 
 ![The floor plan sheet of a Vineyard 300 style stake center](docs/floor-plan.jpg)
 
@@ -122,7 +139,7 @@ Click **Download for Minecraft Java** and unzip the file. Use a world on version
 
 Use `//undo` if it lands in the wrong place.
 
-> **Try it in a test world first.** Lots run up to about 125 by 155 blocks. Pasting clears the whole lot, including trees and buildings, and replaces the ground 4 blocks down.
+> **Try it in a test world first.** Most lots run up to about 140 by 160 blocks, and the Akron Stake Center's is 154 by 130. Pasting clears the whole lot, including trees and buildings, and replaces the ground 4 blocks down.
 
 ### Litematica
 
@@ -181,6 +198,7 @@ Full credit for the original designs goes to **[The Church of Jesus Christ of La
 |---|---|
 | Granger 250 Meetinghouse and Stake Center, Granger 300, Vineyard 300, and Heritage 24: floor plans and renderings | [Meetinghouse Standard Plans](https://aec.churchofjesuschrist.org/standard_plans/) |
 | Calvert 60 and 100, Creston 150 and 200, building areas, room programs, sample site plan, and exterior styles | [Design Planning Brochure, US Standard Plans](https://aec.churchofjesuschrist.org/standard_plans/Design_Planning_Brochure.pdf) (updated June 17, 2026) |
+| The Akron Stake Center: exterior photo and address | [Meetinghouse page](https://local.churchofjesuschrist.org/en/us/oh/tallmadge/106-east-howe-road) |
 | The Huber: exterior photo and address | [Meetinghouse Locator](https://maps.churchofjesuschrist.org/wards/184292) |
 
 ### Historians, architects, and photographers
@@ -209,7 +227,9 @@ These buildings are places of worship. To visit one, find a congregation with th
 - [three.js](https://threejs.org) for 3D rendering, under the MIT License
 - [Franklin County Auditor](https://property.franklincountyauditor.com/) in Ohio, for The Huber's floor area
 - The [Jost](https://fonts.google.com/specimen/Jost) typeface, from Google Fonts under the SIL Open Font License
-- Google Maps aerial imagery and visitor photos, used as references for The Huber. None of those photos are included here
+- Google Maps aerial imagery and visitor photos, used as references for The Huber and the Akron Stake Center. None of those photos are included here
+- Esri World Imagery, for the Akron Stake Center's roof, entries, and parking
+- The Akron Stake Center's posted floor plan, from a photo the author shared. It is not included here
 
 ### Unofficial
 
