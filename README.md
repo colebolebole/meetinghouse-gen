@@ -10,7 +10,7 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 
 ## Features
 
-- **Thirteen plans:** two Calvert, two Creston, three Granger, the Vineyard 300, the Heritage 24, three older plans from 1963 to 1979, and The Huber, modeled on a real building in Ohio
+- **Sixteen plans:** two Calvert, two Creston, three Granger, the Vineyard 300, the Heritage 24, six older plans from 1963 to 1979, and The Huber, modeled on a real building in Ohio
 - **Real layouts:** chapel, rostrum, cultural center and platform down the middle, halls on both sides, offices and classrooms along the outside
 - **Real-life size:** two feet to a block. Each standard plan lands within 13% of the published floor area
 - **Steeples:** on a masonry tower at the front, on the roof, or detached on the lawn, in three heights
@@ -60,6 +60,9 @@ Its "Surprise me" settings stay close to the real building. Pick materials, a st
 | Plan | What sets it apart |
 |---|---|
 | Dalton (1963) | A gabled chapel and cultural center standing above long, nearly flat wings, with a ribbed front and a brick tower beside it. The real one was built 136 times, counting its predecessor, the Freeman |
+| Carter (1965) | Shaped like an airplane from above: the chapel is the nose, with wings at the front and rear that have their own halls. Glass-fronted foyers on both sides of the chapel, a lobby behind it, and a cultural center that lies crosswise. The real one was built 298 times, counting its smaller version, the Liberty |
+| Stephens Stake Center (1965) | A larger building shaped like the Carter, with stake offices and a font added here, and a pale stone panel on the front. The real one was built 187 times |
+| Baker A-frame (1965) | A steep A-frame chapel, open to the roof inside, with the cultural center behind it and one long classroom wing. The Baker, Alta and Linden A-frames were built 230 times between them |
 | Brower (1977) | The first to put everything under one wide gabled roof. A front of brick panels in a pale frame, no front windows, and a three-pole steeple |
 | Cody (1979) | A long hipped roof with small end gables, rooms in front of the rostrum, entries on the long sides, and a three-pole steeple |
 
@@ -79,7 +82,7 @@ All of them stand on a low base that matches the walls, and the lot grows a litt
 
 ![The duct plan of a Vineyard 300 style stake center](docs/ducts.jpg)
 
-Every plan has a duct system you can walk up to and trace, as in split-gen. A furnace in the mechanical room feeds a hollow white concrete duct in the attic. The main run follows the halls and branches to each room, and every vent is an iron trapdoor that opens straight into the duct. Classrooms, offices and halls have theirs in the ceiling. The chapel, cultural center and platform have high ceilings, so theirs are grilles high on the side walls. The Granger, Vineyard and Heritage plans and The Huber also have rows of vents in the chapel and cultural center ceilings, between the lights: three together down the middle and one toward each side. In The Huber's chapel the lit panel fills the middle, so most rows there have only the side ones. A riser over the side hall feeds the ducts above them. Storage and mechanical rooms have none.
+Every plan has a duct system you can walk up to and trace, as in split-gen. A furnace in the mechanical room feeds a hollow white concrete duct in the attic. The main run follows the halls and branches to each room, and every vent is an iron trapdoor that opens straight into the duct. Classrooms, offices and halls have theirs in the ceiling. The chapel, cultural center and platform have high ceilings, so theirs are grilles high on the side walls. The Granger, Vineyard, Heritage, Brower and Cody plans and The Huber also have rows of vents in the chapel and cultural center ceilings, between the lights: three together down the middle and one toward each side. In The Huber's chapel the lit panel fills the middle, so most rows there have only the side ones. A riser over the side hall feeds the ducts above them. Storage and mechanical rooms have none.
 
 Use the **Ducts** view to see the channels with their lids off, or the **Ducts and vents** sheet for a plan.
 
@@ -175,7 +178,7 @@ Full credit for the original designs goes to **[The Church of Jesus Christ of La
 |---|---|
 | Granger 250 Meetinghouse and Stake Center, Granger 300, Vineyard 300, and Heritage 24: floor plans and renderings | [Meetinghouse Standard Plans](https://aec.churchofjesuschrist.org/standard_plans/) |
 | Calvert 60 and 100, Creston 150 and 200, building areas, room programs, sample site plan, and exterior styles | [Design Planning Brochure, US Standard Plans](https://aec.churchofjesuschrist.org/standard_plans/Design_Planning_Brochure.pdf) (updated June 17, 2026) |
-| Dalton, Brower, and Cody: floor plan drawings by Richard W. Jackson (*Places of Worship*), building counts, and photos | LDS Meetinghouse Architecture: [Standard Plans 1958-78](https://ldsmeetinghousearchitecture.com/2022/10/06/lds-standard-plans-1958-80/) and [1977-Present](https://ldsmeetinghousearchitecture.com/2022/10/10/return-to-traditionalism-1978-present/) |
+| Dalton, Carter, Stephens, Baker, Brower, and Cody: floor plan drawings by Richard W. Jackson (*Places of Worship*), building counts, and photos | LDS Meetinghouse Architecture: [Standard Plans 1958-78](https://ldsmeetinghousearchitecture.com/2022/10/06/lds-standard-plans-1958-80/) and [1977-Present](https://ldsmeetinghousearchitecture.com/2022/10/10/return-to-traditionalism-1978-present/) |
 | Detached steeples: history and photos | Martha Sonntag Bradley, ["The Mormon Steeple: A Symbol of What?"](https://sunstone.org/wp-content/uploads/sbi/articles/089-39-48.pdf), *Sunstone*, September 1992 |
 | The Huber: exterior photo and address | [Meetinghouse Locator](https://maps.churchofjesuschrist.org/wards/184292) |
 
