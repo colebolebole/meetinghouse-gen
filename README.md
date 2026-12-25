@@ -2,7 +2,7 @@
 
 A Minecraft generator for furnished Latter-day Saint meetinghouses and stake centers, in your browser. The layouts are inspired by the [standard plans](https://aec.churchofjesuschrist.org/standard_plans/) the Church publishes. Every building comes from a seed, so you can recreate it, share it as a link, print its plans, or paste it into a Java Edition world.
 
-> **Original designs by The Church of Jesus Christ of Latter-day Saints.** This is an unofficial fan project, not made or endorsed by the Church. See [Credits](#credits).
+> **Original designs by The Church of Jesus Christ of Latter-day Saints.** This is an unofficial fan project, not made or endorsed by the Church. The older plans also rest on the work of architects, historians, and photographers. See [Credits](#credits).
 
 It uses hand-written building rules plus seeded randomness. There is no AI involved in generating a building, and no server, account, or build step. It is based on [split-gen](https://github.com/colebolebole/split-genv2), a split-level house generator, and keeps its viewer, plan sheets, and export.
 
@@ -180,14 +180,25 @@ Full credit for the original designs goes to **[The Church of Jesus Christ of La
 |---|---|
 | Granger 250 Meetinghouse and Stake Center, Granger 300, Vineyard 300, and Heritage 24: floor plans and renderings | [Meetinghouse Standard Plans](https://aec.churchofjesuschrist.org/standard_plans/) |
 | Calvert 60 and 100, Creston 150 and 200, building areas, room programs, sample site plan, and exterior styles | [Design Planning Brochure, US Standard Plans](https://aec.churchofjesuschrist.org/standard_plans/Design_Planning_Brochure.pdf) (updated June 17, 2026) |
-| Colonel's Twins: photos and history | [Nibley Park Ward](http://ldspioneerarchitecture.blogspot.com/2016/11/nibley-park-ward.html), Historic LDS Architecture, and [Meetinghouse](https://eom.byu.edu/index.php/Meetinghouse), *Encyclopedia of Mormonism* |
-| Dalton, Carter, Stephens, Baker, Inland, Brower, and Cody: floor plan drawings by Richard W. Jackson (*Places of Worship*), building counts, and photos | LDS Meetinghouse Architecture: [Standard Plans 1958-78](https://ldsmeetinghousearchitecture.com/2022/10/06/lds-standard-plans-1958-80/) and [1977-Present](https://ldsmeetinghousearchitecture.com/2022/10/10/return-to-traditionalism-1978-present/) |
-| Detached steeples: history and photos | Martha Sonntag Bradley, ["The Mormon Steeple: A Symbol of What?"](https://sunstone.org/wp-content/uploads/sbi/articles/089-39-48.pdf), *Sunstone*, September 1992 |
 | The Huber: exterior photo and address | [Meetinghouse Locator](https://maps.churchofjesuschrist.org/wards/184292) |
 
-The plan names, original designs, drawings, renderings, and photos belong to the Church and its rights holders. None of those files are included in this repository. The MIT license in this repository covers this project's code only, and gives no rights to the Church's designs, names, or materials.
+### Historians, architects, and photographers
 
-The Minecraft versions are simplified interpretations, and any mistakes in them are this project's, not the Church's. For real plans, use the Church's AEC site.
+The older plans and the detached steeples would not be here without the people who drew, photographed, and wrote about these buildings.
+
+| Who | What this project drew on |
+|---|---|
+| **Richard W. Jackson**, a Church architect for many years | His floor plans and sketches of the Dalton, Carter, Stephens, Baker, Inland, Brower, and Cody, from [*Places of Worship: 150 Years of Latter-day Saint Architecture*](https://rsc.byu.edu/book/places-worship) (Religious Studies Center, Brigham Young University, 2003), as shown on LDS Meetinghouse Architecture |
+| **Nate Bergin**, [LDS Meetinghouse Architecture](https://ldsmeetinghousearchitecture.com) | Photos, dates, building counts, and descriptions, in [LDS Standard Plans: 1958-78](https://ldsmeetinghousearchitecture.com/2022/10/06/lds-standard-plans-1958-80/), [Return to Traditionalism: 1977-Present](https://ldsmeetinghousearchitecture.com/2022/10/10/return-to-traditionalism-1978-present/), and [The LDS A-Frame Chapel](https://ldsmeetinghousearchitecture.com/2022/09/30/the-lds-a-frame-chapel/) |
+| **Martha Sonntag Bradley** | The history and photos behind the detached steeples, in ["The Mormon Steeple: A Symbol of What?"](https://sunstone.org/wp-content/uploads/sbi/articles/089-39-48.pdf), *Sunstone*, September 1992 |
+| **Joseph Don Carlos Young**, Church architect | The original Colonel's Twins design, as described in the [*Encyclopedia of Mormonism*](https://eom.byu.edu/index.php/Meetinghouse) |
+| **Historic LDS Architecture** | Photos of the [Nibley Park Ward](http://ldspioneerarchitecture.blogspot.com/2016/11/nibley-park-ward.html), including one from the Church History Library, used for the Colonel's Twins |
+
+### Rights
+
+The plan names, original designs, drawings, renderings, and photos belong to the Church, the authors and photographers named above, and their publishers. None of those files are included in this repository, and being credited here does not mean anyone has endorsed this project. The MIT license in this repository covers this project's code only, and gives no rights to the designs, names, writing, or photos of the Church or anyone else credited here.
+
+The Minecraft versions are simplified interpretations, and any mistakes in them are this project's, not the Church's or the authors'. For real plans, use the Church's AEC site.
 
 These buildings are places of worship. To visit one, find a congregation with the [Meetinghouse Locator](https://maps.churchofjesuschrist.org).
 
@@ -195,6 +206,8 @@ These buildings are places of worship. To visit one, find a congregation with th
 
 - [split-gen](https://github.com/colebolebole/split-genv2), the split-level house generator this is built from
 - [three.js](https://threejs.org) for 3D rendering, under the MIT License
+- [Franklin County Auditor](https://property.franklincountyauditor.com/) in Ohio, for The Huber's floor area
+- The [Jost](https://fonts.google.com/specimen/Jost) typeface, from Google Fonts under the SIL Open Font License
 - Google Maps aerial imagery and visitor photos, used as references for The Huber. None of those photos are included here
 
 ### Unofficial

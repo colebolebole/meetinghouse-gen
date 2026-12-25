@@ -39,7 +39,7 @@ button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(-
 <section id="gal" hidden aria-label="Variations"><header><p>Every meetinghouse keeps the settings you picked. Scroll for more.</p><button id="shut2">Close</button></header><div id="grid"></div><p id="more2">Drawing more meetinghouses…</p></section>
 <section id="plans" hidden aria-label="Building plans"><header><p id="planmsg" role="status"></p><button id="pdf" class="go">Save all as PDF</button><button id="pics2">Save all as pictures</button><button id="shut3">Close</button></header><div id="sheets"></div></section></main>
 <style>
-aside{background:var(--panel);overflow-y:auto;padding:24px 22px 28px;display:flex;flex-direction:column;gap:16px}
+aside a{color:inherit;text-underline-offset:2px}aside{background:var(--panel);overflow-y:auto;padding:24px 22px 28px;display:flex;flex-direction:column;gap:16px}
 h1{font-size:32px;line-height:1.05;font-weight:600;margin:0;letter-spacing:-.01em}
 #living{margin:4px 0 0;font-weight:500}#area{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px;margin-bottom:8px}#area td{padding:4px 0;border-bottom:1px solid var(--line)}#area td+td{text-align:right;font-variant-numeric:tabular-nums}#area .t td{font-weight:600}
 #facts{margin:0;color:var(--soft)}
@@ -83,6 +83,11 @@ details p,details ol{margin:0 0 10px;font-size:15px}details ol{padding-left:20px
 <p><b>Litematica</b></p><ol><li>Put the .litematic in the <code>schematics</code> folder of your game directory and load it from the Litematica menu.</li><li>The lawn is layer 4 of the build, so sink the placement 3 blocks below your ground layer.</li></ol></details>
 <details><summary>Floor area</summary><label for="scale">Scale</label><select id="scale"></select><table id="area"></table><p>Buildings are laid out at two feet to a block, close to the size of the published plans. The building is measured to the outside of the walls, rooms to the inside.</p></details>
 <details><summary id="lt">Blocks needed</summary><ul id="list"></ul></details>
+<details><summary>Credits</summary>
+<p><b>Original designs by The Church of Jesus Christ of Latter-day Saints.</b> The current plans follow the <a href="https://aec.churchofjesuschrist.org/standard_plans/" target="_blank" rel="noopener">standard plans</a> the Church publishes. This is an unofficial fan project, not made or endorsed by the Church, Mojang, or Microsoft.</p>
+<p><b>Older plans:</b> floor plans drawn by Richard W. Jackson in <a href="https://rsc.byu.edu/book/places-worship" target="_blank" rel="noopener"><i>Places of Worship</i></a> (BYU Religious Studies Center, 2003), and photos and history by Nate Bergin at <a href="https://ldsmeetinghousearchitecture.com" target="_blank" rel="noopener">LDS Meetinghouse Architecture</a>. The Colonel's Twins is Joseph Don Carlos Young's design, after photos at <a href="http://ldspioneerarchitecture.blogspot.com/2016/11/nibley-park-ward.html" target="_blank" rel="noopener">Historic LDS Architecture</a>.</p>
+<p><b>Detached steeples:</b> Martha Sonntag Bradley, <a href="https://sunstone.org/wp-content/uploads/sbi/articles/089-39-48.pdf" target="_blank" rel="noopener">"The Mormon Steeple"</a>, <i>Sunstone</i>, 1992.</p>
+<p>These are simplified Minecraft versions, and any mistakes are this project's. No drawings or photos from these sources are included. Built on <a href="https://github.com/colebolebole/split-genv2" target="_blank" rel="noopener">split-gen</a> and <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>. The <a href="https://github.com/colebolebole/meetinghouse-gen#credits" target="_blank" rel="noopener">full credits</a> are on GitHub.</p></details>
 </aside>
 <script src="three.min.js"></script>
 <script src="core.js"></script><script src="church.js"></script><script src="render.js"></script><script src="plans.js"></script>

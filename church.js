@@ -3,7 +3,7 @@
 // place() turns those into world x and z, so the same code serves plans that face the street with their steeple
 // (Creston, Granger, Vineyard, Heritage) and plans that lie along it (Calvert, The Huber). One block is two feet.
 
-// ---- the nine plans, after the Church's published US standard plans
+// ---- the plans. The first nine are after the Church's published US standard plans; sources for all of them are in the README's credits
 // R: depth of the outer rooms, H: hall width, C: width of the chapel and cultural center, ro: rostrum, ch: chapel, gy: cultural
 // center, st: platform or service rooms behind it, mid: a second row of rooms behind the platform, back: rear band,
 // fore: a band of rooms in front of the rostrum, est: modeled on one real building, with its area from public records
