@@ -33,6 +33,9 @@ const PLANS = {
   stephens: { label: 'Stephens Stake Center (1965)', family: 'carter', R: 9, H: 3, C: 37, CC: 21, ro: 11, ch: 21, lob: 6, gy: 26, st: 10, back: 9, row: 7, fw: 15, rw: 12, stake: true, font: true, year: 1965, front: 'stone', spire: 'pier', tail: 'hip' },
   // an A-frame chapel with one long classroom wing
   baker: { label: 'Baker A-frame (1965)', family: 'baker', C: 29, CC: 19, ro: 8, ch: 20, gy: 21, st: 8, year: 1965, front: 'slabs', spire: 'roof', tail: 'hip' },
+  inland: { label: 'Inland (1962)', family: 'carter', R: 8, H: 3, C: 33, CC: 19, ro: 9, ch: 19, lob: 5, gy: 21, st: 8, back: 10, row: 7, fw: 11, rw: 0, year: 1962, front: 'ribs', spire: 'pier', tail: 'hip' },
+  // the "Colonel's Twins" of the 1920s: a chapel and a recreation hall side by side, with an entry, offices and classrooms between them
+  twins: { label: "Colonel's Twins (1924)", family: 'twins', CC: 19, K: 6, ro: 8, ch: 24, st: 8, off: 10, year: 1924, photos: true, spire: 'none', tail: 'gable' },
 };
 
 // ---- looks. Each preset is a set of the detail choices below, read off the published renderings where there is one.
@@ -48,7 +51,7 @@ const LOOKS = {
   colonial: { label: 'White painted brick', base: 'white_brick', clad: 'masonry', siding: 'white', roofc: 'gray', trim: 'white', door: 'brown', land: 'flowers' },
   huber: { label: 'Red brick, charcoal roof', base: 'red_brick', clad: 'masonry', siding: 'white', roofc: 'charcoal', trim: 'white', door: 'white', land: 'lawn' },
 };
-const SUITS = { baker: ['granger', 'buff', 'heritage'], carter: ['granger', 'heritage', 'buff'], dalton: ['granger', 'heritage', 'buff'], brower: ['granger', 'buff', 'heritage'], cody: ['huber', 'granger', 'heritage'], huber: ['huber'], calvert: ['calvert', 'calvert', 'desert', 'creston', 'slate', 'granger'], creston: ['creston', 'creston', 'slate', 'granger', 'heritage', 'desert', 'calvert'], granger: ['granger', 'granger', 'buff', 'vineyard', 'heritage', 'colonial'], vineyard: ['vineyard', 'vineyard', 'granger', 'buff', 'heritage'], heritage: ['heritage', 'heritage', 'granger', 'buff', 'vineyard'] };
+const SUITS = { twins: ['heritage', 'granger', 'colonial'], baker: ['granger', 'buff', 'heritage'], carter: ['granger', 'heritage', 'buff'], dalton: ['granger', 'heritage', 'buff'], brower: ['granger', 'buff', 'heritage'], cody: ['huber', 'granger', 'heritage'], huber: ['huber'], calvert: ['calvert', 'calvert', 'desert', 'creston', 'slate', 'granger'], creston: ['creston', 'creston', 'slate', 'granger', 'heritage', 'desert', 'calvert'], granger: ['granger', 'granger', 'buff', 'vineyard', 'heritage', 'colonial'], vineyard: ['vineyard', 'vineyard', 'granger', 'buff', 'heritage'], heritage: ['heritage', 'heritage', 'granger', 'buff', 'vineyard'] };
 
 // New choices go at the END of a list, so shared links keep pointing at the same choice.
 const DETAILS = {
@@ -138,7 +141,7 @@ function layout(p, Q) {
       const front = q < 0 ? [{ ...cls }, clerk, office] : [office, clerk, { ...cls }], behind = q < 0 ? [{ ...cls }, { name: "Mothers' room", kind: 'mothers', w: 4 }, { name: 'Sacrament preparation', kind: 'sacrament', w: 6 }] : [rest('Women'), rest('Men'), { ...cls }];
       for (const [items, u0, w] of [[front, s0 + 1, h0 - 1], [behind, h0 + H + 1, h0 + H]]) for (const i of pack(...side(1 - fw, a - 1, q), items)) { add(i.name, i.kind, u0, u0 + row - 1, i.a, i.b, { side: q }); door(w, i.a + (i.kind === 'restroom' ? 2 : 1), 'v'); }
       for (const i of pack(G0 + 1, S1, q < 0 ? [big('Primary room', 11), { name: 'Nursery', kind: 'nursery', w: 8, flex: true }, { ...cls }] : [{ name: 'Serving area', kind: 'serving', w: 7 }, { name: 'Mechanical room', kind: 'mech', w: 4 }, big('Youth room', 11)])) { put(i.name, i.kind, i.a, i.b, 1, a - 1); door(i.a + 1, wall, 'u'); }
-      put('Classroom', 'class', S0, S1, 1 - rw, -1); door(X0 - 1, V(-2), 'v'); door(X0 + 1, V(-rw), 'u', { out: true });
+      if (rw) { put('Classroom', 'class', S0, S1, 1 - rw, -1); door(X0 - 1, V(-2), 'v'); } door(X0 + 1, V(-rw), 'u', { out: true });
     }
     add('Rear hallway', 'hall', X0, X1, 1 - rw, W - 2 + rw);
     const far = p.stake ? [{ name: 'High council room', kind: 'council', w: 10 }, { name: "Stake president's office", kind: 'office', w: 7 }, { name: "Stake clerk's office", kind: 'clerk', w: 5 }] : [{ ...cls }, { ...cls }, { ...cls }];
@@ -146,6 +149,18 @@ function layout(p, Q) {
     const main = [s0, L - 1, 0, W - 1], front = [s0, G0, -fw, W - 1 + fw], rear = [S0 - 1, L - 1, -rw, W - 1 + rw];
     return { L, W, s0, b, c, cb, P, wing: fw, rooms, doors, entries, keep, folds: [[P, cb + 1, cc - 1], [G0, cb + 1, cc - 1]], glass: [-1, 1].map(q => [s0, ...side(a + 1, cb - 1, q)]),
       foot: [[0, G0, cb, cc], main, front, rear], low: [main, front, rear], high: [[0, G0, cb, cc, 10, .75], [G0, X0 - 1, b, c, 9, .5]] };
+  }
+
+  if (p.family === 'twins') {                          // here u runs from the back of the lot to the street, so the rostrum and stage are at the far end
+    const { CC, K, ro, ch, st, off } = p, e = CC + 1, k0 = e + 1, h = k0 + K + 1, k1 = h + 2 + K + 1, g = k1 + 1, W = g + CC + 2, L = off + ro + ch + 2, Q = L - 7, m0 = e / 2, m1 = g + e / 2, mid = h + 1;
+    add('Rostrum', 'rostrum', off + 1, off + ro, 1, CC); add('Chapel', 'chapel', off + ro + 1, L - 2, 1, CC); add('Platform', 'stage', off + 1, off + st, g + 1, W - 2); add('Recreation hall', 'gym', off + st + 1, L - 2, g + 1, W - 2);
+    add('Foyer', 'foyer', Q - 6, Q - 1, k0, k1, { side: -1 }); add('Hallway', 'hall', 9, Q - 7, h, h + 2);
+    door(Q, mid, 'v', { out: true, main: true, run: 16 }); for (const m of [m0, m1]) door(L - 1, m, 'v', { out: true }); door(Q - 4, e, 'u', { wide: true }); door(Q - 4, g, 'u', { wide: true });
+    add('Primary room', 'big', 1, 7, k0, h, { front: 'f' }); add('Relief Society room', 'big', 1, 7, h + 2, k1, { front: 'f' }); door(8, h, 'v'); door(8, h + 2, 'v'); door(4, k0 - 1, 'u', { out: true }); door(4, k1 + 1, 'u', { out: true });
+    const near = [{ name: 'Classroom', kind: 'class', w: 5, flex: true }, { name: 'Sacrament preparation', kind: 'sacrament', w: 4 }, { name: "Clerk's office", kind: 'clerk', w: 4 }, { name: "Bishop's office", kind: 'office', w: 5 }], far = [{ name: 'Kitchen', kind: 'serving', w: 5, flex: true }, { name: 'Mechanical room', kind: 'mech', w: 3 }, { name: "Women's restroom", kind: 'restroom', w: 5 }, { name: "Men's restroom", kind: 'restroom', w: 5 }];
+    for (const [items, v0, wall] of [[near, k0, h - 1], [far, h + 4, h + 3]]) for (const i of pack(9, Q - 8, items)) { add(i.name, i.kind, i.a, i.b, v0, v0 + K - 1); door(i.a + 1, wall, 'u'); }
+    return { L, W, s0: 0, b: 0, c: W - 1, cv: m0, rooms, doors, entries, flip: true, cap: 9, peak: 11, keep: [[Q - 8, Q - 5, h, h + 2]], folds: [], wings: [[0, e, m0], [g, W - 1, m1]], porch: [Q, mid],
+      foot: [[off, L - 1, 0, e], [off, L - 1, g, W - 1], [0, Q, e, g]], low: [], high: [[off, L - 1, 0, e, 11, 1], [off, L - 1, g, W - 1, 11, 1], [0, Q, e, g, 13, 0]] };
   }
 
   if (p.family === 'baker') {                          // an A-frame chapel, the cultural center crosswise behind it, and a hall leading off to one side
@@ -270,14 +285,14 @@ function raise(o, furnish) {
   const Q = rngFrom(o.seed + '/build'), base = () => Q.pick(P.base);
 
   // ---- the lot, in world cells
-  const LOT = 21, tower = o.steeple === 'tower', apart = APART.test(o.steeple), rear = (corner ? { none: 9, one: 21, sides: 21, full: 48 }[o.lot] : 9 + (o.lot === 'full' ? 13 : 0)) + (o.pavilion ? 14 : 0);
+  const LOT = 21, tower = o.steeple === 'tower' && !A.flip, apart = APART.test(o.steeple), rear = (corner ? { none: 9, one: 21, sides: 21, full: 48 }[o.lot] : 9 + (o.lot === 'full' ? 13 : 0)) + (o.pavilion ? 14 : 0);
   const mw = corner ? { none: 9, one: 21, sides: 21, full: 28 }[o.lot] : along ? 9 : o.lot === 'none' ? 9 : LOT, me = corner ? 13 : along ? (apart ? 17 : 9) : o.lot === 'sides' || o.lot === 'full' ? LOT : 9, mf = corner ? 17 : along ? (o.lot === 'none' ? 10 : o.lot === 'one' ? 22 : 29) : apart ? 19 : 12, mb = rear;
   const wide = along ? L : W + 2 * wing, deep = along ? W : L, sx = mw + wide + me, sz = mb + deep + mf;
   const ridge = EAVE + (A.high ? A.peak || 9 : (Math.floor(cv) + 1) >> 1), tall = { short: .7, standard: 1, tall: 1.35 }[o.height], sy = ridge + (tower ? 36 : 24) + (o.height === 'tall' ? 7 : 0);
   const cells = new Array(sx * sy * sz).fill(null), roofTag = new Uint8Array(cells.length), at = (x, y, z) => (y * sz + z) * sx + x;
   const MX = x => o.mirror ? sx - 1 - x : x;
-  const spot = (u, v) => along ? [MX(mw + L - 1 - u), mb + v] : [MX(mw + wing + v), mb + L - 1 - u];
-  const DIR = along ? { f: 'east', b: 'west', r: 'south', l: 'north' } : { f: 'south', b: 'north', r: 'east', l: 'west' }, BACK = { f: 'b', b: 'f', l: 'r', r: 'l' }, STEP = { f: [-1, 0], b: [1, 0], l: [0, -1], r: [0, 1] };
+  const spot = (u, v) => along ? [MX(mw + L - 1 - u), mb + v] : [MX(mw + wing + v), A.flip ? mb + u : mb + L - 1 - u];
+  const DIR = along ? { f: 'east', b: 'west', r: 'south', l: 'north' } : A.flip ? { f: 'north', b: 'south', r: 'east', l: 'west' } : { f: 'south', b: 'north', r: 'east', l: 'west' }, BACK = { f: 'b', b: 'f', l: 'r', r: 'l' }, STEP = { f: [-1, 0], b: [1, 0], l: [0, -1], r: [0, 1] };
   const face = q => { const w = DIR[q] || q; return o.mirror ? FLIP[w] : w; };
   // Which side a door hangs on. In a pair the hinges go on the outside, so the handles meet in the middle.
   const LEFT = { north: [-1, 0], south: [1, 0], east: [0, -1], west: [0, 1] };
@@ -302,7 +317,7 @@ function raise(o, furnish) {
   const bay = along ? 0 : fam === 'creston' ? 4 : 7, inBay = v => !along && Math.abs(v - cv) <= bay, regions = [];
   if (A.high) {                                        // gables over the chapel and cultural center, standing over wings that are nearly flat
     for (const [u0, u1, v0, v1] of A.low) regions.push((u, v) => { const n = Math.min(u - u0 + 2, u1 - u + 2, v - v0 + 2, v1 - v + 2); return n < 1 ? null : Math.min(5, 2 + (n >> 1)); });
-    A.high.forEach(([u0, u1, v0, v1, n0, k], i) => regions.push((u, v) => { const n = Math.min(v - v0 + 2, v1 - v + 2); return n < 1 || u > u1 + 1 || u < u0 - (i === 0 && Math.abs(v - cv) <= bay + 1 ? 2 : 1) ? null : n0 + Math.floor(n * k); }));
+    A.high.forEach(([u0, u1, v0, v1, n0, k], i) => regions.push((u, v) => { const n = Math.min(v - v0 + 2, v1 - v + 2); return n < 1 || u > u1 + 1 || u < u0 - (i === 0 && !A.flip && Math.abs(v - cv) <= bay + 1 ? 2 : 1) ? null : n0 + Math.floor(n * k); }));
   } else regions.push((u, v) => {
     if (v < -1 || v > W || u > L) return null;
     if (o.plan.low) {                                       // a shallow gable down the middle, standing over wings that are nearly flat
@@ -324,7 +339,7 @@ function raise(o, furnish) {
   // ---- walls
   const siding = o.clad === 'siding', brickFront = u => fam === 'creston' && u < 0;
   const skin = (u, y, v) => y === G ? 'smooth_stone' : siding && !brickFront(u) ? (y < F + 2 ? base() : y === F + 2 ? P.trim : P.siding) : y === F ? P.band : base();
-  const roomTop = (u, v) => { const r = room.get(key(u, v)); if (!r) return 0; const cap = roofY(u, v) - 1; return /chapel|rostrum/.test(r.kind) ? Math.min(F + (A.nave || 12), cap - (A.nave ? 2 : 1)) : /gym|stage/.test(r.kind) ? Math.min(F + 9, cap) : F + 4; };
+  const roomTop = (u, v) => { const r = room.get(key(u, v)); if (!r) return 0; const cap = roofY(u, v) - 1; return /chapel|rostrum/.test(r.kind) ? Math.min(F + (A.cap || A.nave || (squat ? 10 : 12)), cap - (A.nave ? 2 : 1)) : /gym|stage/.test(r.kind) ? Math.min(F + 9, cap) : F + 4; };
   for (const [u0, u1, v0, v1] of A.foot) for (let u = u0; u <= u1; u++) for (let v = v0; v <= v1; v++) {
     fill(u, 0, v, u, G - 1, v, 'stone');
     const r = room.get(key(u, v)), outer = near(u, v, (i, j) => !isIn(i, j));
@@ -341,7 +356,7 @@ function raise(o, furnish) {
   function setTag(t) { tag = t; }
   // the front steps forward around the middle, with tall blind windows like the published fronts
   const slit = (u, v, y0, y1) => { for (let y = y0; y <= y1; y++) { put(u, y, v, 'glass_pane'); } put(u, y0 - 1, v, P.trim); put(u, y1 + 1, v, P.trim); };
-  if (!along) {
+  if (!along && !A.flip) {
     for (let v = Math.ceil(cv - bay); v <= cv + bay; v++) for (let y = 0; y < roofY(-1, v); y++) put(-1, y, v, y < G ? 'stone' : skin(-1, y, v));
     if (o.plan.front) for (let v = cv - bay; v <= cv + bay; v++) {      // older plans: tall ribs, or brick panels in a pale frame, and no glass
       const d = Math.abs(v - cv), top = roofY(-1, v) - 1; for (let y = F + 1; y < top; y++) if (o.plan.front === 'ribs' ? d < 5 && d % 2 === 0 : o.plan.front === 'stone' ? d < 6 : o.plan.front === 'slabs' ? d > 1 && d < 5 : d === 1 || d === bay || (d && y > F + 4 + ((bay - d) >> 1))) put(-1, y, v, P.trim);
@@ -352,6 +367,16 @@ function raise(o, furnish) {
     if (!tower && !o.plan.front) { slit(-1, cv, F + 2, roofY(-1, cv) - 4); for (let y = F + 1; y < roofY(-1, cv) - 2; y++) put(0, y, cv, 'white_concrete'); }
   }
 
+  if (A.wings) {                                       // the 1920s fronts: a framed door between tall windows, a round one in the gable, and pale corner blocks
+    const u = L - 1, frame = (u, m) => { for (let y = F; y < F + 4; y++) for (const i of [-1, 0, 1]) put(u, y, m + i, P.trim); put(u, F + 2, m, 'glass_pane'); };
+    for (const [v0, v1, m] of A.wings) {
+      frame(u, m); for (const q of [-1, 1]) for (const i of [5, 6]) { put(u, F, m + q * i, P.trim); put(u, F + 5, m + q * i, P.trim); for (let y = F + 1; y < F + 5; y++) put(u, y, m + q * i, 'glass_pane'); }
+      const y = roofY(u, m) - 4; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(u, y + i, m + j, P.trim); put(u, y, m, 'glass_pane'); put(u - 1, y, m, 'white_concrete');
+      for (const v of [v0, v1]) for (let y = F; y < roofY(u, v); y++) if ((y - F) % 3 < 2) { put(u, y, v, P.trim); if ((y - F) % 3 === 0) put(u, y, v === v0 ? v + 1 : v - 1, P.trim); }
+    }
+    const [q, m] = A.porch; frame(q, m); for (const i of [-4, 4]) { for (let y = F + 1; y < F + 3; y++) put(q, y, m + i, 'glass_pane'); put(q, F + 3, m + i, P.trim); } for (const i of [-2, 2]) for (let y = F; y < roofY(q, m) - 1; y++) put(q, y, m + i, P.trim);
+    for (let i = -2; i <= 2; i++) put(q, F + 4, m + i, P.trim);
+  }
   for (const [u, v0, v1] of A.glass || []) for (let v = v0; v <= v1; v++) for (let y = F; y < F + 4; y++) put(u, y, v, y === F + 3 || (v - v0) % 3 === 0 ? P.trim : 'glass_pane');      // glass-fronted foyers
 
   // ---- entries: a gabled brick porch, or posts on the Calvert plans
@@ -390,8 +415,8 @@ function raise(o, furnish) {
   const doorAt = (u, v) => A.doors.some(q => Math.abs(q.u - u) + Math.abs(q.v - v) <= (q.wide ? 2 : 1) && (q.along === 'u' ? q.v === v : q.u === u));
   const porchAt = (u, v) => A.entries.some(e => u >= e.u - Math.min(e.half, 5) && u <= e.u + Math.min(e.half, 5) + 1 && (v <= 0 || v >= W - 1));
   for (const r of A.rooms) {
-    if (/gym|stage|restroom|storage|mech|foyer|hall|font|library/.test(r.kind)) continue;
-    const tallOne = /chapel|rostrum/.test(r.kind);
+    if (/gym|stage|restroom|storage|mech|foyer|hall|font|library/.test(r.kind) && !(A.flip && r.kind === 'gym')) continue;
+    const tallOne = /chapel|rostrum|gym/.test(r.kind);
     for (const s of ['f', 'b', 'l', 'r']) {
       const uu = s === 'f' ? r.u0 - 1 : r.u1 + 1, vv = s === 'l' ? r.v0 - 1 : r.v1 + 1, side = s === 'l' || s === 'r', [q0, q1] = side ? [r.u0, r.u1] : [r.v0, r.v1], n = q1 - q0 + 1;
       const cell = q => side ? [q, vv] : [uu, q], beyond = q => { const [u, v] = cell(q); return [u + STEP[s][0], v + STEP[s][1]]; };
@@ -438,7 +463,7 @@ function raise(o, furnish) {
   // ---- steeple: a square base, a louvered belfry and a plain tapering spire
   const box = (uc, vc, r, y0, y1, n, skipCorner) => { for (let y = y0; y <= y1; y++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (!(skipCorner && Math.abs(i) === r && Math.abs(j) === r)) put(uc + i, y, vc + j, typeof n === 'function' ? n(i, y, j) : n); };
   if (o.steeple !== 'none' && !apart) {
-    const r = tower ? 3 : 2, uc = tower ? -1 : fore ? A.entries[0].u + 1 : along ? 6 : fam === 'creston' ? 12 : A.nave ? 2 : 6, S = P.trim, top = ridge + (tower ? 3 : fore || A.nave ? 0 : 2), spire = n => Math.max(1, Math.round(n * tall)); setTag(2);
+    const r = tower ? 3 : 2, uc = tower ? -1 : fore ? A.entries[0].u + 1 : along ? 6 : fam === 'creston' ? 12 : A.flip ? L - 5 : A.nave ? 2 : 6, S = P.trim, top = ridge + (tower ? 3 : fore || A.nave ? 0 : 2), spire = n => Math.max(1, Math.round(n * tall)); setTag(2);
     if (tower) {
       for (let y = 0; y <= top; y++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
         const u = uc + i, v = cv + j; if (u > 0 && y < roofY(u, v)) continue;        // inside the building it only shows above the roof
@@ -482,10 +507,11 @@ function raise(o, furnish) {
     }
   }
   if (stage) {
+    const at = k => A.flip ? stage.u1 - k : stage.u0 + k;       // k steps back from its front edge, which faces the hall
     fill(stage.u0, G, stage.v0, stage.u1, G, stage.v1, 'stone'); fill(stage.u0, F, stage.v0, stage.u1, F, stage.v1, P.wood);
-    fill(stage.u0, F + 6, stage.v0, stage.u0, F + 9, stage.v1, 'white_concrete'); fill(stage.u0 + 1, F + 5, stage.v0, stage.u0 + 1, F + 5, stage.v1, 'red_wool');
-    for (const v of [stage.v0, stage.v1]) fill(stage.u0 + 1, F + 1, v, stage.u0 + 1, F + 4, v, 'red_wool');
-    for (const v of [stage.v0 + 1, stage.v0 + 2, stage.v1 - 2, stage.v1 - 1]) { stairs(stage.u0 - 1, F, v, 'b', P.pew); keep.add(key(stage.u0 - 1, v)); keep.add(key(stage.u0 - 2, v)); keep.add(key(stage.u0, v)); }
+    fill(at(0), F + 6, stage.v0, at(0), F + 9, stage.v1, 'white_concrete'); fill(at(1), F + 5, stage.v0, at(1), F + 5, stage.v1, 'red_wool');
+    for (const v of [stage.v0, stage.v1]) fill(at(1), F + 1, v, at(1), F + 4, v, 'red_wool');
+    for (const v of [stage.v0 + 1, stage.v0 + 2, stage.v1 - 2, stage.v1 - 1]) { stairs(at(-1), F, v, A.flip ? 'f' : 'b', P.pew); keep.add(key(at(-1), v)); keep.add(key(at(-2), v)); keep.add(key(at(0), v)); }
   }
   for (const r of by('font')) {
     const u0 = r.u0 + (r.u1 - r.u0 > 5 ? 1 : 0), u1 = u0 + 3, v0 = r.v1 - r.v0 > 5 ? r.v0 + 1 : r.v0, v1 = Math.min(r.v1, v0 + 3);
@@ -545,7 +571,7 @@ function raise(o, furnish) {
       }
       // The larger plans also have grilles in the chapel and cultural center ceilings: rows between the lights, three together down the
       // middle and one toward each side. The Huber is narrower, and its lit panel takes the place of the middle ones. Their ducts lie on top of those ceilings, fed by a riser from the run over the side halls.
-      const loft = new Map(), dig = (u, y, v) => loft.set([u, y, v].join(), [u, y, v]);
+      const STEPS = [[0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]], loft = new Map(), dig = (u, y, v) => loft.set([u, y, v].join(), [u, y, v]);
       if (/granger|vineyard|heritage|huber|brower|cody/.test(fam)) {
         const m = Math.floor(cv), hall = by('gym')[0], nave = by('chapel')[0], off = r => !corner ? 5 : r === nave ? 4 : 2, gy = roomTop(hall.u0, m) + 1, cy = roomTop(nave.u1, m) + 1, open = (u, y, v) => isIn(u, v) && y < roofY(u, v) && !get(u, y, v);
         const span = (a, b2) => Array.from({ length: Math.abs(b2 - a) + 1 }, (_, i) => a + i * Math.sign(b2 - a)), rowsOf = (r, first, step, y) => span(r.u0, r.u1 - 2).filter(u => u - r.u0 >= first && (u - r.u0 - first) % step === 0 && span(r.v0 + off(r), r.v1 - off(r)).every(v => roomTop(u, v) === y - 1 && open(u, y, v)));
@@ -565,6 +591,20 @@ function raise(o, furnish) {
           }
           setTag(5);
         }
+      }
+      // The older plans have too little room under their wing roofs for that riser, so each run looks for its own way through the attic,
+      // from the vents in the ceiling to the nearest low duct or to a run that is already there.
+      if (squat) for (const r of [...by('gym'), ...by('chapel')]) {
+        const m = (r.v0 + r.v1) >> 1, y0 = roomTop(r.u0 + 1, m) + 1, [first, step] = r.kind === 'gym' ? [6, 6] : [4, 5], half = Math.min(r.v1 - r.v0 > 30 ? 11 : 6, ((r.v1 - r.v0) >> 1) - 2);
+        const open = (u, y, v) => isIn(u, v) && y > DY && y < roofY(u, v) && !get(u, y, v), snug = (u, y, v) => open(u, y, v) && STEPS.every(([i, , j]) => get(u + i, y, v + j) || y < roofY(u + i, v + j)), flat = (u, d) => [-d, d].every(q => roomTop(u, m + q) === y0 - 1 && open(u, y0, m + q));
+        const rows = []; let reach = half; for (let u = r.u0 + first; u < r.u1 - 1; u += step) { let d = 0; while (d < half && flat(u, d + 1)) d++; if (d > 3 && flat(u, 0)) { rows.push(u); reach = Math.min(reach, d); } }
+        if (!rows.length) continue;
+        const own = []; for (let u = rows[0]; u <= rows[rows.length - 1]; u++) own.push([u, y0, m]); for (const u of rows) for (let d = -reach; d <= reach; d++) own.push([u, y0, m + d]);
+        const from = new Map(own.map(q => [q.join(), null])), todo = [...own]; let end = null;
+        for (let i = 0; i < todo.length && !end; i++) { const [u, y, v] = todo[i]; for (const [a, h, q] of STEPS) { const n = [u + a, y + h, v + q], k = n.join(); if (from.has(k)) continue; if (loft.has(k) || (n[1] === DY && h < 0 && cost.has(id(n[0], n[2])))) { from.set(k, [u, y, v]); end = n; break; } if (snug(...n)) { from.set(k, [u, y, v]); todo.push(n); } } }
+        if (!end) continue;
+        if (!loft.has(end.join())) run(id(end[0], end[2])); for (let q = from.get(end.join()); q; q = from.get(q.join())) dig(...q); for (const q of own) dig(...q);
+        setTag(6); for (const u of rows) for (const v of [m - reach, m - 1, m, m + 1, m + reach]) { if (get(u, y0 - 1, v)?.n !== 'smooth_quartz') continue; put(u, y0 - 1, v, 'iron_trapdoor', { facing: 'f', half: 'bottom', open: 'false' }); tell(r, u, y0 - 1, v); } setTag(5);
       }
       // sides and lid round the empty channel
       for (const i of air) { const u = uOf(i), v = vOf(i); ducts.push([u, DY, v]); for (let a = -1; a <= 1; a++) for (let q = -1; q <= 1; q++) { if (!air.has(id(u + a, v + q)) && !get(u + a, DY, v + q)) put(u + a, DY, v + q, AIR); if (!get(u + a, DY + 1, v + q)) put(u + a, DY + 1, v + q, AIR); } }
@@ -612,7 +652,7 @@ function raise(o, furnish) {
         for (let u = r.u0 + 2; u <= r.u1; u += 5) for (const v of calvert ? [cv] : corner ? [r.v0 + 3, r.v1 - 3] : [r.v0 + 4, Math.floor(cv), r.v1 - 4]) lampAt(u, v, roomTop(u, v) - 1);
       } else if (K === 'gym') {
         // the court runs front to back, or side to side where the room lies crosswise
-        const x = !!A.high, [u0, u1, v0, v1] = x ? [r.v0 + 1, r.v1 - 1, r.u0 + 1, r.u1 - 1] : [r.u0 + 1, r.u1 - 1, r.v0 + 1, r.v1 - 1], m = x ? (v0 + v1) >> 1 : Math.floor(cv), mid = (u0 + u1) >> 1, set = (u, y, v, n, p) => x ? put(v, y, u, n, p) : put(u, y, v, n, p), line = (u, v, n = 'white_concrete') => set(u, G, v, n);
+        const x = !!A.high && r.v1 - r.v0 > r.u1 - r.u0, [u0, u1, v0, v1] = x ? [r.v0 + 1, r.v1 - 1, r.u0 + 1, r.u1 - 1] : [r.u0 + 1, r.u1 - 1, r.v0 + 1, r.v1 - 1], m = x || A.flip ? (v0 + v1) >> 1 : Math.floor(cv), mid = (u0 + u1) >> 1, set = (u, y, v, n, p) => x ? put(v, y, u, n, p) : put(u, y, v, n, p), line = (u, v, n = 'white_concrete') => set(u, G, v, n);
         for (let u = u0; u <= u1; u++) { line(u, v0); line(u, v1); } for (let v = v0; v <= v1; v++) { line(u0, v); line(u1, v); line(mid, v); }
         for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (Math.round(Math.hypot(i, j)) === 3) line(mid + i, m + j);
         for (const [e, s] of [[u0, 1], [u1, -1]]) {
@@ -627,8 +667,8 @@ function raise(o, furnish) {
         }
         for (let u = r.u0 + 3; u <= r.u1; u += 6) for (const v of [r.v0 + 4, ...(x ? [Math.floor(cv)] : []), r.v1 - 4]) lampAt(u, v, roomTop(u, v) - 1);
       } else if (K === 'stage') {
-        for (let u = r.u0 + 4; u < r.u1 - 1; u += 2) for (let v = r.v0 + 2; v < r.v1 - 1; v++) if (v !== Math.floor(mv)) seat(u, v, 'b', 'birch');
-        piano(r.u0 + 2, r.v1 - 1); for (let u = r.u0 + 3; u <= r.u1; u += 5) lampAt(u, Math.floor(mv), roomTop(u, Math.floor(mv)) - 1);
+        const at = k => A.flip ? r.u1 - k : r.u0 + k; for (let k = 4; k < r.u1 - r.u0 - 1; k += 2) for (let v = r.v0 + 2; v < r.v1 - 1; v++) if (v !== Math.floor(mv)) seat(at(k), v, A.flip ? 'f' : 'b', 'birch');
+        piano(at(2), r.v1 - 1); for (let u = r.u0 + 3; u <= r.u1; u += 5) lampAt(u, Math.floor(mv), roomTop(u, Math.floor(mv)) - 1);
       } else if (K === 'class' || K === 'big' || K === 'nursery') {
         const X = frame(calm()), big = K === 'big'; board(X, big ? 5 : 3);
         if (K === 'nursery') {
@@ -762,7 +802,7 @@ function raise(o, furnish) {
   // The third is the brick tower that stood beside the chapel on 1960s plans such as the Dalton, with a pale top and a needle.
   let spire = null;
   if (apart) {
-    const mid = (bx0 + bx1) / 2, want = corner ? [mid + 14, bz1 + 11] : along ? [bx1 + 12, bz1 - 1] : A.high ? [bx0 + wing + (A.nook ?? A.cb - 13), bz1 - 6] : o.steeple === 'pier' && s0 > 5 ? [bx0 + wing + b - 7, bz1 - 3] : [mid - 12, bz1 + 12], tallest = Math.min(sy - G - 4, Math.round(Math.max(22, (ridge - G) * 1.7) * tall)); let best = null;
+    const mid = (bx0 + bx1) / 2, want = corner ? [mid + 14, bz1 + 11] : along ? [bx1 + 12, bz1 - 1] : A.high && !A.flip ? [bx0 + wing + (A.nook ?? A.cb - 13), bz1 - 6] : o.steeple === 'pier' && s0 > 5 ? [bx0 + wing + b - 7, bz1 - 3] : [mid - 12, bz1 + 12], tallest = Math.min(sy - G - 4, Math.round(Math.max(22, (ridge - G) * 1.7) * tall)); let best = null;
     for (let x = 4; x < sx - 4; x++) for (let z = 4; z < sz - 5; z++) {
       const s = Math.hypot(x - want[0], z - want[1]); if (best && s >= best[0]) continue; let ok = true;
       for (let i = -3; ok && i <= 3; i++) for (let j = -3; ok && j <= 3; j++) { ok = open(x + i, z + j); for (let y = G + 2; ok && y < sy; y++) ok = !getW(MX(x + i), y, z + j); }
@@ -826,7 +866,7 @@ function raise(o, furnish) {
   const sum = g => boxes.filter(r => r.group === g).reduce((t, r) => t + (r.x1 - r.x0 + 1) * (r.z1 - r.z0 + 1), 0);
   H.area = { total: floor, groups: Object.entries(GROUPS).map(([k, g]) => [g.label, sum(k)]) };
   const has = k => A.rooms.some(r => r.kind === k), num = k => A.rooms.filter(r => r.kind === k).length;
-  H.program = { rostrum: count.rostrum, chapel: count.chapel, gym: count.gym, stage: count.stage, teaching: num('class') + num('big') + num('nursery') + num('gym') + num('stage'), offices: A.rooms.filter(r => r.name === "Bishop's office").length, clerks: A.rooms.filter(r => r.name === "Clerk's office").length, stake: has('council'), font: has('font'), stalls: stalls.length, real: o.plan.real, est: !!o.plan.est, year: o.plan.year };
+  H.program = { rostrum: count.rostrum, chapel: count.chapel, gym: count.gym, stage: count.stage, teaching: num('class') + num('big') + num('nursery') + num('gym') + num('stage'), offices: A.rooms.filter(r => r.name === "Bishop's office").length, clerks: A.rooms.filter(r => r.name === "Clerk's office").length, stake: has('council'), font: has('font'), stalls: stalls.length, real: o.plan.real, est: !!o.plan.est, year: o.plan.year, photos: o.plan.photos };
   const flat = (u, y, v) => { const [x, z] = spot(u, v); return [x, y, z]; };
   H.vents = vents.map(([r, u, y, v]) => [r.title, ...flat(u, y, v)]); H.ducts = ducts.map(q => flat(...q)); H.DY = DY;
   H.facts = { name: o.plan.label, style: corner ? o.plan.label : o.plan.label + ' style', w: W + 2 * wing, d: L };
