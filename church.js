@@ -440,7 +440,7 @@ function raise(o, furnish) {
 
   // ---- heating and cooling: hollow white concrete ducts in the attic, one layer above the hall ceilings. The run starts over the
   // furnace, follows the middle of the halls, and branches to an iron trapdoor vent in every room. Low rooms are fed through the
-  // ceiling; the chapel, cultural center and platform have open ceilings, so theirs are high in the side walls.
+  // ceiling; the chapel, cultural center and platform have high ceilings, so theirs are high in the side walls.
   const DY = F + 5, ducts = [], vents = [], AIR = 'white_concrete';
   {
     const K = 200, U0 = 20, id = (u, v) => (u + U0) * K + v + U0, uOf = i => Math.floor(i / K) - U0, vOf = i => i % K - U0, can = new Map(), halls = by('hall');
@@ -476,8 +476,34 @@ function raise(o, furnish) {
           if (best) { const [, u, v] = best; run(id(u, v)); put(u, DY - 1, v, 'iron_trapdoor', { facing: 'f', half: 'bottom', open: 'false' }); tell(r, u, DY - 1, v); }
         }
       }
+      // The larger plans also have grilles in the chapel and cultural center ceilings: rows between the lights, three together down the
+      // middle and one toward each side. The Huber is narrower, and its lit panel takes the place of the middle ones. Their ducts lie on top of those ceilings, fed by a riser from the run over the side halls.
+      const loft = new Map(), dig = (u, y, v) => loft.set([u, y, v].join(), [u, y, v]);
+      if (/granger|vineyard|heritage|huber/.test(fam)) {
+        const m = Math.floor(cv), hall = by('gym')[0], nave = by('chapel')[0], off = r => !corner ? 5 : r === nave ? 4 : 2, gy = roomTop(hall.u0, m) + 1, cy = roomTop(nave.u1, m) + 1, open = (u, y, v) => isIn(u, v) && y < roofY(u, v) && !get(u, y, v);
+        const span = (a, b2) => Array.from({ length: Math.abs(b2 - a) + 1 }, (_, i) => a + i * Math.sign(b2 - a)), rowsOf = (r, first, step, y) => span(r.u0, r.u1 - 2).filter(u => u - r.u0 >= first && (u - r.u0 - first) % step === 0 && span(r.v0 + off(r), r.v1 - off(r)).every(v => roomTop(u, v) === y - 1 && open(u, y, v)));
+        const gymRows = rowsOf(hall, 6, 6, gy), chapelRows = rowsOf(nave, 4, 5, cy); let up = null;
+        for (const [attic, edge] of [[b - 1, hall.v0 + off(hall)], [c + 1, hall.v1 - off(hall)]]) for (let u = hall.u0 + 1; u < hall.u1; u++) {      // in line with a row where it can be
+          if (!cost.has(id(u, attic)) || !span(DY + 1, gy).every(y => open(u, y, attic)) || !span(attic, edge).every(v => open(u, gy, v))) continue;
+          const s = cost.get(id(u, attic)) + (gymRows.includes(u) ? 0 : 60); if (!up || s < up[0]) up = [s, u, attic];
+        }
+        if (up) {
+          const [, u0, attic] = up, step = hall.u0; run(id(u0, attic)); for (const y of span(DY + 1, gy)) dig(u0, y, attic); for (const v of span(attic, m)) dig(u0, gy, v);
+          for (const u of span(step, Math.max(u0, ...gymRows))) dig(u, gy, m);
+          if (chapelRows.length) { for (const y of span(gy, cy)) dig(step, y, m); for (const u of span(step, chapelRows[0])) dig(u, cy, m); }
+          setTag(6);
+          for (const [r, rows, y] of [[nave, chapelRows, cy], [hall, gymRows, gy]]) for (const u of rows) {
+            for (const v of span(r.v0 + off(r), r.v1 - off(r))) dig(u, y, v);
+            for (const v of [r.v0 + off(r), m - 1, m, m + 1, r.v1 - off(r)]) { if (get(u, y - 1, v)?.n !== 'smooth_quartz') continue; put(u, y - 1, v, 'iron_trapdoor', { facing: 'f', half: 'bottom', open: 'false' }); tell(r, u, y - 1, v); }
+          }
+          setTag(5);
+        }
+      }
       // sides and lid round the empty channel
-      for (const i of air) { const u = uOf(i), v = vOf(i); ducts.push([u, v]); for (let a = -1; a <= 1; a++) for (let q = -1; q <= 1; q++) { if (!air.has(id(u + a, v + q)) && !get(u + a, DY, v + q)) put(u + a, DY, v + q, AIR); if (!get(u + a, DY + 1, v + q)) put(u + a, DY + 1, v + q, AIR); } }
+      for (const i of air) { const u = uOf(i), v = vOf(i); ducts.push([u, DY, v]); for (let a = -1; a <= 1; a++) for (let q = -1; q <= 1; q++) { if (!air.has(id(u + a, v + q)) && !get(u + a, DY, v + q)) put(u + a, DY, v + q, AIR); if (!get(u + a, DY + 1, v + q)) put(u + a, DY + 1, v + q, AIR); } }
+      for (const [u, y, v] of loft.values()) put(u, y, v, 'air');
+      for (const [u, y, v] of loft.values()) { ducts.push([u, y, v]); for (const [i, h, j] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0, 1, 0]]) { const q = [u + i, y + h, v + j]; if (loft.has(q.join()) || (q[1] === DY && air.has(id(q[0], q[2]))) || get(...q)) continue; setTag(h > 0 ? 7 : 6); put(...q, AIR); } }
+      setTag(5);
       put(heat[0], F, heat[1], 'blast_furnace', { facing: 'f', lit: 'false' }); for (let y = F + 1; y < DY; y++) put(heat[0], y, heat[1], 'iron_block');
       setTag(0);
     }
@@ -703,7 +729,7 @@ function raise(o, furnish) {
   const has = k => A.rooms.some(r => r.kind === k), num = k => A.rooms.filter(r => r.kind === k).length;
   H.program = { rostrum: count.rostrum, chapel: count.chapel, gym: count.gym, stage: count.stage, teaching: num('class') + num('big') + num('nursery') + num('gym') + num('stage'), offices: A.rooms.filter(r => r.name === "Bishop's office").length, clerks: A.rooms.filter(r => r.name === "Clerk's office").length, stake: has('council'), font: has('font'), stalls: stalls.length, real: o.plan.real, est: !!o.plan.est };
   const flat = (u, y, v) => { const [x, z] = spot(u, v); return [x, y, z]; };
-  H.vents = vents.map(([r, u, y, v]) => [r.title, ...flat(u, y, v)]); H.ducts = ducts.map(([u, v]) => flat(u, DY, v)); H.DY = DY;
+  H.vents = vents.map(([r, u, y, v]) => [r.title, ...flat(u, y, v)]); H.ducts = ducts.map(q => flat(...q)); H.DY = DY;
   H.facts = { name: o.plan.label, style: corner ? o.plan.label : o.plan.label + ' style', w: W + 2 * wing, d: L };
   return H;
 }

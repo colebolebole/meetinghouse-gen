@@ -59,7 +59,7 @@ Its "Surprise me" settings stay close to the real building. Pick materials, a st
 
 ![The duct plan of a Vineyard 300 style stake center](docs/ducts.jpg)
 
-Every plan has a duct system you can walk up to and trace, as in split-gen. A furnace in the mechanical room feeds a hollow white concrete duct in the attic. The main run follows the halls and branches to each room, and every vent is an iron trapdoor that opens straight into the duct. Classrooms, offices and halls have theirs in the ceiling. The chapel, cultural center and platform have high ceilings, so theirs are grilles high on the side walls. Storage and mechanical rooms have none.
+Every plan has a duct system you can walk up to and trace, as in split-gen. A furnace in the mechanical room feeds a hollow white concrete duct in the attic. The main run follows the halls and branches to each room, and every vent is an iron trapdoor that opens straight into the duct. Classrooms, offices and halls have theirs in the ceiling. The chapel, cultural center and platform have high ceilings, so theirs are grilles high on the side walls. The Granger, Vineyard and Heritage plans and The Huber also have rows of vents in the chapel and cultural center ceilings, between the lights: three together down the middle and one toward each side. In The Huber's chapel the lit panel fills the middle, so most rows there have only the side ones. A riser over the side hall feeds the ducts above them. Storage and mechanical rooms have none.
 
 Use the **Ducts** view to see the channels with their lids off, or the **Ducts and vents** sheet for a plan.
 

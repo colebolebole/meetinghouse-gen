@@ -185,7 +185,7 @@ const HIDE = {
   layer: () => $('only').checked ? (x, y) => y !== layer - 1 : (x, y) => y > layer - 1,
   out: () => () => false,
   top: h => (x, y) => y > h.F + 2,
-  duct: h => (x, y, z, t) => t === 5 ? y > h.DY : y > h.F + 1,       // the lid comes off, so the channels show
+  duct: h => (x, y, z, t) => t === 6 ? false : t === 5 ? y > h.DY : y > h.F + 1,       // the lid comes off, so the channels show (6: the high ducts, 7: their lids)
   cut: h => { const c = cutAt ?? cutHome(h); return h.cutX === undefined ? (x, y, z) => z > c && z < h.box[3] + 1 : h.o.mirror ? x => x < c : x => x > c; },
 };
 const ANGLE = { walk: [.5, .3], layer: [.35, .8], out: [.55, .24], top: [.35, 1], duct: [.35, 1], cut: [.18, .22] };

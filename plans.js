@@ -114,7 +114,7 @@ function planSheets(H, shoot, info) {
     }
     if (sheet.showDucts) {
       const on = new Set(sheet.ducts.map(q => q[0] + ',' + q[2]));
-      for (const [x, , z] of sheet.ducts) { g.fillStyle = '#7fb0d2'; g.globalAlpha = .85; g.fillRect(px(x), pz(z), s + .6, s + .6); g.globalAlpha = 1; for (const [a, b, x0, z0, x1, z1] of [[1, 0, 1, 0, 1, 1], [-1, 0, 0, 0, 0, 1], [0, 1, 0, 1, 1, 1], [0, -1, 0, 0, 1, 0]]) if (!on.has((x + a) + ',' + (z + b))) line(g, px(x + x0), pz(z + z0), px(x + x1), pz(z + z1), 2, '#2f5f82'); }
+      for (const [x, z] of [...on].map(k => k.split(',').map(Number))) { g.fillStyle = '#7fb0d2'; g.globalAlpha = .85; g.fillRect(px(x), pz(z), s + .6, s + .6); g.globalAlpha = 1; for (const [a, b, x0, z0, x1, z1] of [[1, 0, 1, 0, 1, 1], [-1, 0, 0, 0, 0, 1], [0, 1, 0, 1, 1, 1], [0, -1, 0, 0, 1, 0]]) if (!on.has((x + a) + ',' + (z + b))) line(g, px(x + x0), pz(z + z0), px(x + x1), pz(z + z1), 2, '#2f5f82'); }
     }
     for (const [x, , z] of sheet.vents) { g.fillStyle = PAPER; g.fillRect(px(x) + s * .12, pz(z) + s * .12, s * .76, s * .76); g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(px(x) + s * .12, pz(z) + s * .12, s * .76, s * .76); line(g, px(x) + s * .12, pz(z) + s * .12, px(x) + s * .88, pz(z) + s * .88, 2, RED); }
     if (sheet.showDucts) return;
