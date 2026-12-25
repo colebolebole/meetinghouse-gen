@@ -47,7 +47,7 @@ function planSheets(H, shoot, info) {
       const here = at(B, x, y, z), st = [y + 2, y + 1, y].map(v => at(B, x, v, z)).find(v => /_stairs$/.test(v?.n || '')) || (/_stairs$/.test(b?.n || '') ? b : null);
       if (!b && !here) continue;
       const deep = y - 1 - d, inside = x >= plan.house.x0 && x <= plan.house.x1 && z >= plan.house.z0 && z <= plan.house.z1;
-      const own = plan.rooms.find(q => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1);
+      const own = plan.rooms.find(q => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1 && (!q.set || q.set.has(x + ',' + z)));
       if (own) rect(x, z, GROUPS[own.group].tint);
       else if (b && (inside || deep < 4)) rect(x, z, mix(color(b.n), b.n === 'grass_block' ? .72 : .6 + Math.min(.2, deep * .05)));
       if (st) flights.push([x, z, st.p.facing, [y + 2, y + 1, y].some(v => at(B, x, v, z) === st) ? 'Up' : 'Down', inside, deep]);
@@ -120,7 +120,7 @@ function planSheets(H, shoot, info) {
     if (sheet.showDucts) return;
     // room names and areas, wrapped to fit, the way the published plans label them
     for (const q of plan.rooms) {
-      const nx = q.x1 - q.x0 + 1, nz = q.z1 - q.z0 + 1, w = nx * s - 8, h = nz * s - 6, cx = px((q.x0 + q.x1 + 1) / 2), cz = pz((q.z0 + q.z1 + 1) / 2), words = [...q.name.split(' '), `${sqft(nx * nz).toLocaleString('en-US')} sf`];
+      const nx = q.x1 - q.x0 + 1, nz = q.z1 - q.z0 + 1, w = nx * s - 8, h = nz * s - 6, cx = px((q.x0 + q.x1 + 1) / 2), cz = pz((q.z0 + q.z1 + 1) / 2), words = [...q.name.split(' '), `${sqft(q.n ?? nx * nz).toLocaleString('en-US')} sf`];
       const wrap = fs => { g.font = `600 ${fs}px ${F}`; const out = []; words.forEach((t, i) => { const k = out.length - 1; if (i && i < words.length - 1 && g.measureText(out[k] + ' ' + t).width <= w) out[k] += ' ' + t; else out.push(t); }); return out; };
       let fs = Math.min(24, s * 1.15), lines = wrap(fs); while (fs > 9 && (lines.some(t => g.measureText(t).width > w) || lines.length * fs * 1.08 > h)) lines = wrap(--fs);
       const tw = Math.max(...lines.map(t => g.measureText(t).width)) + 8, th = lines.length * fs * 1.08 + 4;

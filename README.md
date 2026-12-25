@@ -10,7 +10,7 @@ It uses hand-written building rules plus seeded randomness. There is no AI invol
 
 ## Features
 
-- **Eighteen plans:** two Calvert, two Creston, three Granger, the Vineyard 300, the Heritage 24, eight older plans from 1924 to 1979, and The Huber, modeled on a real building in Ohio
+- **Nineteen plans:** two Calvert, two Creston, three Granger, the Vineyard 300, the Heritage 24, nine older plans from 1924 to 1979, and The Huber, modeled on a real building in Ohio
 - **Real layouts:** chapel, rostrum, cultural center and platform down the middle, halls on both sides, offices and classrooms along the outside
 - **Real-life size:** two feet to a block. Each standard plan lands within 13% of the published floor area
 - **Steeples:** on a masonry tower at the front, on the roof, or detached on the lawn, in three heights
@@ -60,6 +60,7 @@ Its "Surprise me" settings stay close to the real building. Pick materials, a st
 | Plan | What sets it apart |
 |---|---|
 | Colonel's Twins (1924) | A chapel and a recreation hall in matching gabled wings, with a recessed entry, offices and classrooms between them. Arched entries become framed doors here, and there is no steeple |
+| Fairmont Stake Center (1962) | Shaped like a turtle from above: a chapel that widens toward the back, a cultural center that bulges in the middle, four wings for feet, and a tapered room at the rear. The roof is flat, as on the early ones, and the slanted walls are built in steps. The real one was built 177 times |
 | Inland (1962) | Front wings only, a ribbed front, and a crosswise cultural center. The real one was built 10 times |
 | Dalton (1963) | A gabled chapel and cultural center standing above long, nearly flat wings, with a ribbed front and a brick tower beside it. The real one was built 136 times, counting its predecessor, the Freeman |
 | Carter (1965) | Shaped like an airplane from above: the chapel is the nose, with wings at the front and rear that have their own halls. Glass-fronted foyers on both sides of the chapel, a lobby behind it, and a cultural center that lies crosswise. The real one was built 298 times, counting its smaller version, the Liberty |
@@ -188,7 +189,7 @@ The older plans and the detached steeples would not be here without the people w
 
 | Who | What this project drew on |
 |---|---|
-| **Richard W. Jackson**, a Church architect for many years | His floor plans and sketches of the Dalton, Carter, Stephens, Baker, Inland, Brower, and Cody, from [*Places of Worship: 150 Years of Latter-day Saint Architecture*](https://rsc.byu.edu/book/places-worship) (Religious Studies Center, Brigham Young University, 2003), as shown on LDS Meetinghouse Architecture |
+| **Richard W. Jackson**, a Church architect for many years | His floor plans and sketches of the Dalton, Carter, Stephens, Baker, Inland, Fairmont, Brower, and Cody, from [*Places of Worship: 150 Years of Latter-day Saint Architecture*](https://rsc.byu.edu/book/places-worship) (Religious Studies Center, Brigham Young University, 2003), as shown on LDS Meetinghouse Architecture |
 | **Nate Bergin**, [LDS Meetinghouse Architecture](https://ldsmeetinghousearchitecture.com) | Photos, dates, building counts, and descriptions, in [LDS Standard Plans: 1958-78](https://ldsmeetinghousearchitecture.com/2022/10/06/lds-standard-plans-1958-80/), [Return to Traditionalism: 1977-Present](https://ldsmeetinghousearchitecture.com/2022/10/10/return-to-traditionalism-1978-present/), and [The LDS A-Frame Chapel](https://ldsmeetinghousearchitecture.com/2022/09/30/the-lds-a-frame-chapel/) |
 | **Martha Sonntag Bradley** | The history and photos behind the detached steeples, in ["The Mormon Steeple: A Symbol of What?"](https://sunstone.org/wp-content/uploads/sbi/articles/089-39-48.pdf), *Sunstone*, September 1992 |
 | **Joseph Don Carlos Young**, Church architect | The original Colonel's Twins design, as described in the [*Encyclopedia of Mormonism*](https://eom.byu.edu/index.php/Meetinghouse) |
